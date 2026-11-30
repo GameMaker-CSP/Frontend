@@ -35,8 +35,10 @@ test('homepage leads with gatherings and places Game Maker after community conte
 });
 
 test('event and contact empty states do not promise registrations or message delivery', () => {
-  const events = JSON.parse(read('_data/uesl_events.json'));
-  if (events.length === 0) assert.match(read('_site/events/index.html'), /No confirmed event dates/);
+  const calendar = read('_site/events/index.html');
+  assert.match(calendar, /id="uesl-calendar"/);
+  assert.doesNotMatch(calendar, /data-event-feed="upcoming"|data-calendar-view|id="calendar-filters"/);
+  assert.match(read('_site/index.html'), /data-event-feed="fortnight"/);
   const contact = read('_site/contact/index.html');
   assert.match(contact, /https:\/\/www.unifiedesl.com\/#contact/);
   assert.doesNotMatch(contact, /formspree|novalidate/);

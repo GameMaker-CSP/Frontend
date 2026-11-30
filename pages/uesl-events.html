@@ -2,85 +2,19 @@
 layout: uesl
 ocs_calendar: true
 nav_title: Events
-title: Events & gatherings
-description: Meet up, play together, and ask about a UESL event or party.
+title: Event calendar
+description: Explore past and upcoming Unified Esports League gatherings.
 permalink: /events/
 ---
-<section class="ocs__stack" aria-labelledby="events-heading">
+<section id="event-calendar" class="ocs__calendar-v2-page" aria-labelledby="events-heading">
   <h1 class="ocs__sr-only" id="events-heading">UESL event calendar</h1>
-  <section id="event-calendar" class="ocs__calendar-v2-page ocs__stack" aria-labelledby="events-heading">
-    <div class="ocs__calendar-v2-tabs calendar-dashboard-tabs" role="group" aria-label="Event view">
-      <button class="ocs__calendar-v2-tab-btn dashboard-tab-btn" type="button" data-calendar-view="calendar" aria-pressed="true">Calendar</button>
-      <button class="ocs__calendar-v2-tab-btn dashboard-tab-btn" type="button" data-calendar-view="list" aria-pressed="false">List</button>
-      <button class="ocs__calendar-v2-tab-btn dashboard-tab-btn" type="button" data-calendar-view="archive" aria-pressed="false">Past events</button>
-    </div>
-    <div class="ocs__calendar-v2-panel dashboard-panel">
-      <div class="ocs__calendar-v2-chips calendar-source-chips" role="group" aria-label="Calendar source">
-        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip active" data-source="all" aria-pressed="true">All</button>
-        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip" data-source="events" aria-pressed="false">Events</button>
-        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip" data-source="reports" aria-pressed="false">Reports</button>
-        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip" data-source="closures" aria-pressed="false">Closures</button>
-      </div>
-      <details id="calendar-filters" open>
-        <summary>Calendar filters</summary>
-      <div class="calendar-controls-row">
-        <label class="filter-field"><span class="ocs__label filter-label">Search</span><input type="search" class="ocs__input" id="calendar-search" placeholder="Search gatherings or venues"></label>
-        <label class="filter-field"><span class="ocs__label filter-label">Type</span><select class="ocs__input" id="calendar-type"><option value="">All types</option></select></label>
-
-        <div id="year-field" hidden><label class="filter-field"><span class="filter-label">Year</span><select class="ocs__input" id="archive-year"><option value="">All years</option></select></label></div>
-        <div id="series-field" hidden><label class="filter-field"><span class="filter-label">Series</span><select class="ocs__input" id="archive-series"><option value="">All series</option></select></label></div>
-        <label class="filter-field filter-field--date"><span class="filter-label">Start date</span><input class="ocs__input" id="filter-start" type="date"></label>
-        <label class="filter-field filter-field--date"><span class="filter-label">End date</span><input class="ocs__input" id="filter-end" type="date"></label>
-      </div>
-      </details>
-      <script type="application/json" id="calendar-closures">{{ site.data.uesl_announcements | where: 'calendar_type', 'closure' | jsonify | replace: '<', '\u003c' }}</script>
-      <script type="application/json" id="published-event-reports">{{ site.data.uesl_event_archive | jsonify | replace: '<', '\u003c' }}</script>
-      <div id="uesl-calendar" class="calendar-stage"></div>
-      <p role="status" id="calendar-status">Loading the calendar…</p>
-      <div><button id="calendar-retry" class="ocs__btn" type="button" hidden>Retry calendar</button></div>
-    </div>
-    <section class="ocs__stack" aria-labelledby="calendar-results-heading">
-      <div id="month-field"><label class="filter-field"><span class="ocs__label filter-label">Jump to month</span><input class="ocs__input" id="calendar-month" type="month" min="1900-01" max="9998-12"></label></div>
-      <div class="ocs__links">
-        <h3 id="calendar-results-heading" tabindex="-1">Gatherings this month</h3>
-        <button id="clear-calendar-day" class="ocs__btn" type="button" hidden>Show the whole month</button>
-        <button id="clear-calendar-before" class="ocs__btn" type="button" hidden>Show all past editions</button>
-      </div>
-      <div class="ocs__stack" id="calendar-results"></div>
-    </section>
-  </section>
-  <section class="ocs__stack" id="dates" aria-labelledby="dates-heading" data-event-feed="upcoming">
-    <h2 id="dates-heading">Next gatherings</h2>
-    <p data-event-status role="status">Loading live events…</p>
-    <div class="ocs__grid cols-2" data-event-items></div>
-    {% include uesl-events.html %}
-    {% assign latest_report = site.data.uesl_event_archive | sort: 'starts_on' | last %}
-    {% if latest_report %}
-    <p><a href="?view=calendar&amp;month={{ latest_report.starts_on | slice: 0, 7 }}&amp;day={{ latest_report.starts_on }}#event-calendar">See {{ latest_report.title | escape }} on the calendar</a></p>
-    {% endif %}
-  </section>
-  <p><a href="{{ '/events/photos/manage/' | relative_url }}">Staff event manager</a></p>
-  <div class="ocs__grid cols-2">
-    <section class="ocs__card ocs__stack" aria-labelledby="party-heading">
-      <h2 id="party-heading">Bring people together</h2>
-      <p class="ocs__description">Planning a party or a gaming day at a venue? Share your preferred date, location, group size, and games. Ask the team what equipment and support could work for your gathering.</p>
-      <p class="ocs__description">The team will need to confirm availability and arrangements. An inquiry is not a reservation.</p>
-      <div><a class="ocs__btn accent" href="{{ '/contact/?topic=party' | relative_url }}">Plan a gathering</a></div>
-    </section>
-    <section class="ocs__card ocs__stack" aria-labelledby="visit-heading">
-      <h2 id="visit-heading">Visit a technology center</h2>
-      <p class="ocs__description">Meet the team before joining a program. Tours are arranged in advance; please contact client services instead of dropping in.</p>
-      <ul class="ocs__links">
-        <li><a class="ocs__btn" href="{{ '/contact/?topic=tour' | relative_url }}">Arrange a tour</a></li>
-        <li><a class="ocs__btn" href="{{ '/locations/' | relative_url }}">Find a location</a></li>
-      </ul>
-    </section>
+  <div id="uesl-calendar" class="calendar-stage"></div>
+  <div id="calendar-error" hidden>
+    <p role="status">Live gatherings could not be loaded.</p>
+    <button type="button" class="ocs__btn" id="calendar-retry">Retry</button>
   </div>
-  <details class="ocs__card ocs__stack">
-    <summary>What should I ask before attending?</summary>
-    <p class="ocs__description">Confirm the date, venue, arrival time, registration, and any cost with the organizer. Tell the team about games you enjoy and support or accessibility options that would help you join in.</p>
-  </details>
-  <p class="ocs__description">For program information, visit <a href="https://www.unifiedesl.com/">UESL’s official website</a>.</p>
+  <noscript>Turn on JavaScript to view the event calendar.</noscript>
 </section>
-<script type="module" src="{{ '/assets/js/uesl-community/event-lists.mjs' | relative_url }}"></script>
+<script type="application/json" id="published-event-reports">{{ site.data.uesl_event_archive | jsonify | replace: '<', '\u003c' }}</script>
+<script type="application/json" id="calendar-closures">{{ site.data.uesl_announcements | where: 'calendar_type', 'closure' | jsonify | replace: '<', '\u003c' }}</script>
 <script type="module" src="{{ '/assets/js/uesl-community/event-calendar.mjs' | relative_url }}"></script>

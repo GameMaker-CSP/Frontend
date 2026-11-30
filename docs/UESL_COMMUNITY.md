@@ -85,11 +85,11 @@ and empty schedules. Browser checks covered 1366px desktop, 920px navigation,
 preview, and stale-draft invalidation. No messages were sent. Existing legacy
 duplicate-output warnings remain in the build, outside these routes.
 
-The Events page uses the OCS student calendar’s FullCalendar 5.11.0 month, week and day views and imports its existing Sass from `_projects/systems/calendar/sass/main.scss`. Its filters read UESL published gatherings and dated UESL reports.
+The Events page uses the OCS student calendar’s FullCalendar 5.11.0 month, week and day views and imports its existing Sass from `_projects/systems/calendar/sass/main.scss`. The same grid shows staff-published gatherings, dated UESL reports and operating closures.
 
 ### Reviewing the events workflow
 
-1. From Home, select **View event calendar → Past events**. Choose a year and open a gathering on the calendar. The October 2024, July 2025 and February 2026 entries come from UESL publications linked on each card. These archive records use confirmed dates and have no registration.
+1. From Home, select **View event calendar**. Use the month arrows to browse earlier gatherings or open [July 2025](https://ueslgame.opencodingsociety.com/events/?month=2025-07) directly. The October 2024, July 2025 and February 2026 entries come from UESL publications linked on each card. These archive records use confirmed dates and have no registration.
 2. From Events, open **Staff event manager**. An admin or teacher can save a draft, preview it, edit the venue, then publish when an organizer confirms the gathering. Refresh Events as a visitor to see it. Use a private local database when practicing with sample dates.
 3. As a member, RSVP from event details and open **Profile → My events**. Staff can check guests in from the roster. Reload the member profile to see the attendance update. Photos and comments stay with that occurrence.
 4. From **Game Maker → Make your first game**, choose the OpenCS Workbench, change the background, run the game and export the workspace JSON.
