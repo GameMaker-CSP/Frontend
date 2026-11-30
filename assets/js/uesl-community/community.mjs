@@ -8,10 +8,11 @@ async function request(path, method = 'GET', body) {
         signal:AbortSignal.timeout(12000), headers: multipart ? {} : fetchOptions.headers, body: multipart ? body : JSON.stringify(body)});
     if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw Error(data.message || 'Community service unavailable.');
+        throw Object.assign(new Error(data.message || 'Community service unavailable.'), {status: response.status});
     }
     return response.json();
 }
+export {request as communityRequest};
 function node(tag, text, cls) {
     const el = document.createElement(tag);
     if (text) el.textContent = text;

@@ -27,6 +27,7 @@ export function upload(eventId, data, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${pythonURI}/api/events/${eventId}/photos`);
+    xhr.setRequestHeader('X-Origin', 'client');
     xhr.withCredentials = true;
     xhr.timeout = 90_000;
     xhr.responseType = 'json';
