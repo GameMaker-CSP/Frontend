@@ -12,7 +12,10 @@ test('community and account routes share OCS without the removed skin or duplica
   for (const route of routes) {
     const html = read(`_site/${route}`);
     const styles = [...html.matchAll(/<link[^>]*href="([^"?]+\.css)(?:\?[^\"]*)?"/g)].map(m => m[1]).filter(url => url.startsWith('/'));
-    assert.deepEqual(styles, route.startsWith('play/') ? ['/assets/css/ocs.css', '/assets/css/game-builder.css'] : ['/assets/css/ocs.css'], route);
+    const expectedStyles = ['/assets/css/ocs.css'];
+    if (route === 'play/index.html') expectedStyles.push('/assets/css/game-builder.css');
+    if (route === 'events/index.html') expectedStyles.push('/assets/vendor/fullcalendar-5.11.0/main.min.css', '/assets/css/ocs-calendar.css');
+    assert.deepEqual(styles, expectedStyles, route);
     assert.doesNotMatch(html, /\sstyle="|<style\b|slm-overlay|social-login-modal/, route);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${route}: every control must have a unique ID`);

@@ -1,6 +1,6 @@
 import {communityRequest} from './community.mjs';
 import {node, eventLink, timestamp} from './event-api.mjs';
-import {archiveGroups, calendarEvent, reportEvent, inPeriod, localDay, monthCells, monthIsValid, monthWindow, shiftMonth} from './calendar-model.mjs';
+import {archiveGroups, calendarEvent, reportEvent, inPeriod, localDay, monthCells, monthIsValid, monthWindow} from './calendar-model.mjs';
 
 const el = id => document.getElementById(id);
 const query = new URL(location.href).searchParams;
@@ -69,57 +69,74 @@ function selectDay(key) {
   el('calendar-results-heading').focus();
 }
 
-function monthTable(events) {
-  const table = node('table','','ocs__table');
-  table.createCaption().textContent = prettyMonth();
-  const header = table.createTHead().insertRow();
-  for (const weekday of ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']) {
-    const th = node('th');
-    th.scope = 'col';
-    const abbr = node('abbr',weekday.slice(0,2));
-    abbr.title = weekday;
-    th.append(abbr); header.append(th);
-  }
-  const body = table.createTBody();
-  let week;
-  monthCells(month).forEach((key,index) => {
-    if (index % 7 === 0) week = body.insertRow();
-    const cell = week.insertCell();
-    if (!key) return;
-    const date = Number(key.slice(-2));
-    const count = events.filter(event => inPeriod(event,key)).length;
-    if (count) {
-      const link = node('a',String(date));
-      const url = new URL(location.href);
-      url.searchParams.set('day',key);
-      url.hash = 'calendar-results-heading';
-      link.href = url;
-      link.setAttribute('aria-label',prettyDay(key) + ', ' + count + (count === 1 ? ' event' : ' events'));
-      if (day === key) link.setAttribute('aria-current','true');
-      link.addEventListener('click',event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault(); selectDay(key);
-      });
-      cell.append(link);
-    } else cell.textContent = date;
-    if (key === today()) cell.setAttribute('aria-current','date');
+// OCS student/calendar uses FullCalendar 5 with three day-grid views.
+const narrow = matchMedia('(max-width: 680px)');
+const viewButtons = 'dayGridMonth,dayGridWeek,dayGridDay';
+const toolbar = () => narrow.matches
+  ? {left:'prev,next', center:'title', right:'today'}
+  : {left:'prev,next today', center:'title', right:viewButtons};
+let range, source = 'all';
+const dateKey = date => date.toISOString().slice(0,10);
+const calendar = new FullCalendar.Calendar(el('uesl-calendar'), {
+  timeZone: 'UTC',
+  initialDate: day || (month === today().slice(0,7) ? today() : month + '-01'),
+  initialView: 'dayGridMonth',
+  headerToolbar: toolbar(),
+  footerToolbar: narrow.matches ? {right:viewButtons} : false,
+  height: 'auto',
+  dayMaxEvents: true,
+  buttonText: {today:'Today', month:'Month', week:'Week', day:'Day'},
+  datesSet(info) {
+    const first = dateKey(info.start);
+    const last = dateKey(new Date(info.end.valueOf()-1));
+    if (range?.first === first && range.last === last) return;
+    range = {first,last};
+    month = dateKey(calendar.getDate()).slice(0,7);
+    if (day && (day < first || day > last)) day='';
+    if (view === 'calendar') load();
+  },
+});
+narrow.addEventListener('change', () => calendar.batchRendering(() => {
+  calendar.setOption('headerToolbar', toolbar());
+  calendar.setOption('footerToolbar', narrow.matches ? {right:viewButtons} : false);
+}));
+
+function displayEvents(events) {
+  calendar.batchRendering(() => {
+    calendar.removeAllEventSources();
+    calendar.addEventSource(events.map(event => {
+      const end = new Date(event.endDay + 'T00:00:00Z');
+      end.setUTCDate(end.getUTCDate()+1);
+      return {
+        id: String(event.id), title: event.title + (event.state === 'cancelled' ? ' · Cancelled' : ''),
+        // Place each gathering on the venue’s calendar date; its detail link supplies the time.
+        start: event.startDay, end: dateKey(end), allDay: true,
+        url: event.source || eventLink(event.id),
+        classNames: [event.source ? 'priority-p2' : 'priority-p1']
+      };
+    }));
   });
-  return table;
 }
 
 function render() {
   const archive = view === 'archive';
   const cells = archive ? [] : monthCells(month).filter(Boolean);
-  const visible = rows.filter(e => (!type || e.event_type === type) && (archive ?
+  const search = el('calendar-search').value.trim().toLowerCase();
+  const start = el('filter-start').value, end = el('filter-end').value;
+  const period = view === 'calendar' && range ? range : {first:cells[0],last:cells.at(-1)};
+  const visible = rows.filter(e => (source === 'all' || source === (e.source ? 'reports' : 'events')) &&
+    (!search || [e.title,e.location,e.description].join(' ').toLowerCase().includes(search)) &&
+    (!start || e.endDay >= start) && (!end || e.startDay <= end) &&
+    (!type || e.event_type === type) && (archive ?
     (!year || e.startDay.startsWith(year+'-')) && (!series || String(e.series_id) === series) :
-    inPeriod(e,cells[0],cells.at(-1))));
+    inPeriod(e,period.first,period.last)));
   updateLocation();
-  el('calendar-grid').replaceChildren(...(view === 'calendar' ? [monthTable(visible)] : []));
+  if (view === 'calendar') displayEvents(visible);
   const filtered = !archive && day ? visible.filter(e => inPeriod(e,day)) : visible;
   el('clear-calendar-day').hidden = !day || archive;
   el('clear-calendar-before').hidden = !archive || !before;
   el('calendar-results-heading').textContent = archive ? (before ? 'Previous editions' : 'Past gatherings') :
-    day ? prettyDay(day) : prettyMonth();
+    day ? prettyDay(day) : view === 'calendar' ? calendar.view.title : prettyMonth();
   const status = el('calendar-status');
   status.textContent = filtered.length ? filtered.length + (filtered.length === 1 ? ' gathering' : ' gatherings') :
     archive ? 'No past gatherings match these filters.' : day ? 'No gatherings on this date.' : 'No gatherings scheduled for this month with these filters.';
@@ -143,26 +160,31 @@ async function load() {
   const version = ++requestNumber;
   const archive = view === 'archive';
   updateLocation();
-  el('month-field').hidden = el('month-controls').hidden = archive;
+  el('month-field').hidden = archive;
+  el('uesl-calendar').hidden = view !== 'calendar';
   el('year-field').hidden = el('series-field').hidden = !archive;
   el('calendar-month').value = month;
-  el('previous-month').disabled = month === '1900-01';
-  el('next-month').disabled = month === '9998-12';
   for (const item of document.querySelectorAll('[data-calendar-view]')) {
     const active = item.dataset.calendarView === view;
-    item.classList.toggle('fill',active); item.setAttribute('aria-pressed',String(active));
+    item.classList.toggle('active',active); item.setAttribute('aria-pressed',String(active));
   }
   el('calendar-status').textContent = 'Loading gatherings…';
   el('calendar-retry').hidden = true;
-  el('calendar-results').replaceChildren(); el('calendar-grid').replaceChildren();
+  el('calendar-results').replaceChildren();
   el('calendar-type').disabled = el('archive-year').disabled = el('archive-series').disabled = true;
   el('clear-calendar-day').hidden = el('clear-calendar-before').hidden = true;
   const cutoff = new Date(Math.min(Date.now(), before ? Date.parse(before) : Infinity));
   const days = monthCells(month).filter(Boolean);
-  const sourced = reports.filter(e => archive ? e.endDay < localDay(cutoff) : inPeriod(e, days[0], days.at(-1)));
+  const first = view === 'calendar' && range ? range.first : days[0];
+  const last = view === 'calendar' && range ? range.last : days.at(-1);
+  const sourced = reports.filter(e => archive ? e.endDay < localDay(cutoff) : inPeriod(e,first,last));
   reportsOnly = false;
   try {
-    const params = new URLSearchParams(archive ? {until:cutoff.toISOString()} : monthWindow(month));
+    const window = view === 'calendar' && range ? {
+      from: new Date(Date.parse(first)-86400000).toISOString(),
+      until: new Date(Date.parse(last)+172800000).toISOString()
+    } : monthWindow(month);
+    const params = new URLSearchParams(archive ? {until:cutoff.toISOString()} : window);
     const items = [];
     for (let page = 1; ; page++) {
       params.set('page',page);
@@ -199,12 +221,18 @@ async function load() {
 
 function changeMonth(value) {
   if (!monthIsValid(value)) return;
-  month=value; day=''; load();
+  month=value; day=''; calendar.gotoDate(value+'-01'); load();
 }
 el('calendar-month').onchange = e => changeMonth(e.target.value);
-el('previous-month').onclick = () => changeMonth(shiftMonth(month,-1));
-el('next-month').onclick = () => changeMonth(shiftMonth(month,1));
-el('current-month').onclick = () => changeMonth(today().slice(0,7));
+for (const field of ['calendar-search','filter-start','filter-end']) el(field).oninput = render;
+for (const chip of document.querySelectorAll('[data-source]')) chip.onclick = () => {
+  source = chip.dataset.source;
+  for (const button of chip.parentElement.querySelectorAll('button')) {
+    button.classList.toggle('active',button === chip);
+    button.setAttribute('aria-pressed',String(button === chip));
+  }
+  render();
+};
 el('calendar-type').onchange = e => { type=e.target.value; render(); };
 el('archive-year').onchange = e => { year=e.target.value; render(); };
 el('archive-series').onchange = e => { series=e.target.value; render(); };
@@ -214,6 +242,8 @@ el('calendar-retry').onclick = load;
 for (const item of document.querySelectorAll('[data-calendar-view]')) item.onclick = () => {
   if (view === item.dataset.calendarView) return;
   view=item.dataset.calendarView; day=''; year=''; series=''; before=''; load();
+  if (view === 'calendar') calendar.updateSize();
 };
 document.addEventListener('uesl-community-updated',load);
-load();
+calendar.render();
+if (view !== 'calendar') load();

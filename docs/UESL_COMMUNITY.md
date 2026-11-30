@@ -85,6 +85,8 @@ and empty schedules. Browser checks covered 1366px desktop, 920px navigation,
 preview, and stale-draft invalidation. No messages were sent. Existing legacy
 duplicate-output warnings remain in the build, outside these routes.
 
+The Events page uses the OCS student calendar’s FullCalendar 5.11.0 month, week and day views and imports its existing Sass from `_projects/systems/calendar/sass/main.scss`. Its filters read UESL published gatherings and dated UESL reports.
+
 ### Reviewing the events workflow
 
 1. From Home, select **View event calendar → Past events**. Choose a year and open a gathering on the calendar. The October 2024, July 2025 and February 2026 entries come from UESL publications linked on each card. These archive records use confirmed dates and have no registration.

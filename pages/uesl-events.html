@@ -1,5 +1,6 @@
 ---
 layout: uesl
+ocs_calendar: true
 nav_title: Events
 title: Events & gatherings
 description: Meet up, play together, and ask about a UESL event or party.
@@ -11,7 +12,7 @@ permalink: /events/
     <h1 class="ocs__section-title" id="events-heading">Events &amp; gatherings</h1>
     <p class="ocs__description">Meet people, try games, and enjoy being part of a team. Find your next UESL gathering or talk with the team about bringing a gaming event to your community.</p>
     <ul class="ocs__links">
-      <li><a class="ocs__btn fill" href="#dates">Find a gathering</a></li>
+      <li><a class="ocs__btn fill" href="#event-calendar">View calendar</a></li>
       <li><a class="ocs__btn" href="?view=archive#event-calendar">Past events</a></li>
     </ul>
   </header>
@@ -25,28 +26,31 @@ permalink: /events/
     <p><a href="?view=calendar&amp;month={{ latest_report.starts_on | slice: 0, 7 }}&amp;day={{ latest_report.starts_on }}#event-calendar">See {{ latest_report.title | escape }} on the calendar</a></p>
     {% endif %}
   </section>
-  <section id="event-calendar" class="ocs__stack" aria-labelledby="calendar-title">
+  <section id="event-calendar" class="ocs__calendar-v2-page ocs__stack" aria-labelledby="calendar-title">
     <h2 id="calendar-title">Community calendar</h2>
-    <div class="ocs__links" role="group" aria-label="Event view">
-      <button class="ocs__btn fill" type="button" data-calendar-view="calendar" aria-pressed="true">Calendar</button>
-      <button class="ocs__btn" type="button" data-calendar-view="list" aria-pressed="false">List</button>
-      <button class="ocs__btn" type="button" data-calendar-view="archive" aria-pressed="false">Past events</button>
+    <div class="ocs__calendar-v2-tabs calendar-dashboard-tabs" role="group" aria-label="Event view">
+      <button class="ocs__calendar-v2-tab-btn dashboard-tab-btn" type="button" data-calendar-view="calendar" aria-pressed="true">Calendar</button>
+      <button class="ocs__calendar-v2-tab-btn dashboard-tab-btn" type="button" data-calendar-view="list" aria-pressed="false">List</button>
+      <button class="ocs__calendar-v2-tab-btn dashboard-tab-btn" type="button" data-calendar-view="archive" aria-pressed="false">Past events</button>
     </div>
-    <div class="ocs__card ocs__stack">
-      <div class="ocs__grid">
-        <label class="ocs__field" id="month-field">Month<input class="ocs__input" id="calendar-month" type="month" min="1900-01" max="9998-12"></label>
-        <label class="ocs__field" id="year-field" hidden>Year<select class="ocs__input" id="archive-year"><option value="">All years</option></select></label>
-        <label class="ocs__field">Event type<select class="ocs__input" id="calendar-type"><option value="">All types</option></select></label>
-        <label class="ocs__field" id="series-field" hidden>Series<select class="ocs__input" id="archive-series"><option value="">All series</option></select></label>
+    <div class="ocs__calendar-v2-panel dashboard-panel">
+      <div class="ocs__calendar-v2-chips calendar-source-chips" role="group" aria-label="Calendar source">
+        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip active" data-source="all" aria-pressed="true">All</button>
+        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip" data-source="events" aria-pressed="false">Staff events</button>
+        <button type="button" class="ocs__calendar-v2-chip calendar-source-chip" data-source="reports" aria-pressed="false">UESL reports</button>
       </div>
-      <div class="ocs__links" id="month-controls">
-        <button class="ocs__btn" type="button" id="previous-month">Previous month</button>
-        <button class="ocs__btn" type="button" id="current-month">This month</button>
-        <button class="ocs__btn" type="button" id="next-month">Next month</button>
+      <div class="calendar-controls-row">
+        <label class="filter-field"><span class="ocs__label filter-label">Search</span><input type="search" class="ocs__input" id="calendar-search" placeholder="Search gatherings or venues"></label>
+        <label class="filter-field"><span class="ocs__label filter-label">Type</span><select class="ocs__input" id="calendar-type"><option value="">All types</option></select></label>
+        <label class="filter-field" id="month-field"><span class="ocs__label filter-label">Jump to month</span><input class="ocs__input" id="calendar-month" type="month" min="1900-01" max="9998-12"></label>
+        <label class="filter-field" id="year-field" hidden><span class="filter-label">Year</span><select class="ocs__input" id="archive-year"><option value="">All years</option></select></label>
+        <label class="filter-field" id="series-field" hidden><span class="filter-label">Series</span><select class="ocs__input" id="archive-series"><option value="">All series</option></select></label>
+        <label class="filter-field filter-field--date"><span class="filter-label">Start date</span><input class="ocs__input" id="filter-start" type="date"></label>
+        <label class="filter-field filter-field--date"><span class="filter-label">End date</span><input class="ocs__input" id="filter-end" type="date"></label>
       </div>
       <script type="application/json" id="published-event-reports">{{ site.data.uesl_event_archive | jsonify | replace: '<', '\u003c' }}</script>
       <p role="status" id="calendar-status">Loading the calendar…</p>
-      <div id="calendar-grid" class="ocs__table-wrap"></div>
+      <div id="uesl-calendar" class="calendar-stage"></div>
       <div><button id="calendar-retry" class="ocs__btn" type="button" hidden>Retry calendar</button></div>
     </div>
     <section class="ocs__stack" aria-labelledby="calendar-results-heading">
