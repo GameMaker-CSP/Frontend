@@ -29,6 +29,15 @@ layout: ocs-account
             </div>
         </div>
     </form>
+<section class="ocs__card ocs__stack" aria-labelledby="my-events">
+  <h2 id="my-events" tabindex="-1" class="ocs__section-title">My events</h2>
+  <p id="my-events-status" role="status">Loading your gatherings…</p>
+  <div id="my-events-list" class="ocs__stack"></div>
+  <div class="ocs__links">
+    <a class="ocs__btn" href="{{ '/events/' | relative_url }}">Explore events</a>
+    <button type="button" class="ocs__btn" id="my-events-retry" hidden>Try again</button>
+  </div>
+</section>
 <form id="displayPreferences" class="ocs__card ocs__stack">
   <h2 class="ocs__section-title">Display and accessibility</h2>
   <div class="ocs__grid cols-2">

@@ -6,14 +6,14 @@ permalink: /
 ---
 <!-- Community gatherings lead; Game Maker continues the experience between events. -->
 <section id="home" class="ocs__infograph" aria-labelledby="hero-heading" data-photo-gallery>
-  <div class="ocs__grid cols-2">
-    <div class="ocs__card ocs__infograph-header">
+  <div class="ocs__grid cols-2 ocs__infograph-topic">
+    <div class="ocs__infograph-header">
       <p class="ocs__caption">Unified Esports League</p>
-      <h1 class="ocs__section-title" id="hero-heading">Find your next game day.</h1>
-      <p class="ocs__description">UESL brings people with intellectual and developmental disabilities together through games and technology. Join a gathering in person or arrange a first visit.</p>
+      <h1 class="ocs__section-title" id="hero-heading">Come play with us.</h1>
+      <p class="ocs__description">Meet other players at inclusive gaming events across San Diego and Imperial counties. We welcome people with intellectual and developmental disabilities, their families, and support people.</p>
       <div class="ocs__links">
-        <a href="{{ '/events/' | relative_url }}" class="ocs__btn fill large">Explore events &amp; gatherings</a>
-        <a href="{{ '/contact/?topic=tour' | relative_url }}" class="ocs__btn large">Arrange a visit</a>
+        <a href="{{ '/events/' | relative_url }}" class="ocs__btn fill large">View event calendar</a>
+        <a href="{{ '/contact/?topic=tour' | relative_url }}" class="ocs__btn large">Plan a first visit</a>
       </div>
     </div>
     {% assign hero_photo = site.data.uesl_gallery | first %}
@@ -26,61 +26,56 @@ permalink: /
     <p data-event-status role="status">Loading upcoming gatherings…</p>
     <div class="ocs__grid cols-2" data-event-items></div>
     {% include uesl-events.html %}
-    <p><a href="{{ '/events/' | relative_url }}">See all events &amp; gatherings</a></p>
+    <p><a href="{{ '/events/' | relative_url }}">See all events &amp; gatherings</a> · <a href="{{ '/events/?view=archive#event-calendar' | relative_url }}">Explore past game days</a></p>
 </section>
 
 <section class="ocs__stack" id="announcements" aria-labelledby="updates-heading">
   <h2 class="ocs__section-title" id="updates-heading">Community announcements</h2>
-  {% include uesl-announcements.html %}
+  {% assign today = site.time | date: '%Y-%m-%d' %}
+  {% for notice in site.data.uesl_announcements %}
+    {% if notice.ends_on >= today %}
+      <p><strong>{{ notice.title | escape }}</strong> · <time datetime="{{ notice.starts_on }}">{{ notice.dates | escape }}</time></p>
+    {% endif %}
+  {% endfor %}
   <div><a class="ocs__btn" href="{{ '/announcements/' | relative_url }}">All notices &amp; visit information</a></div>
 </section>
 
-<section class="ocs__card ocs__stack" aria-labelledby="photos-heading">
-  <h2 class="ocs__section-title" id="photos-heading">Photos from the community</h2>
-  <p class="ocs__description">See what happened at a specific gathering, or browse UESL’s collections by event and program.</p>
-  <ul class="ocs__links">
-    <li><a class="ocs__btn accent" href="{{ '/gallery/#event-albums' | relative_url }}">Browse event albums</a></li>
-    <li><a class="ocs__btn" href="{{ '/gallery/#san-diego-fc-tournament' | relative_url }}">San Diego FC tournament photos</a></li>
-  </ul>
+<section class="ocs__stack" aria-labelledby="photos-heading">
+  <h2 class="ocs__section-title" id="photos-heading">From our game days</h2>
+  <div class="ocs__grid cols-2">
+    {% assign album_ids = 'san-marcos-opening-4,sdfc-2024-6' | split: ',' %}
+    {% for id in album_ids %}
+      {% assign cover = site.data.uesl_gallery | where: 'id', id | first %}
+      <a class="ocs__card ocs__stack" href="{{ '/gallery/' | relative_url }}#{{ cover.collection | slugify }}">
+        <img class="ocs__module-image" src="{{ cover.image | escape }}?format=500w" width="{{ cover.width }}" height="{{ cover.height }}" alt="{{ cover.alt | escape }}" loading="lazy">
+        <strong>{{ cover.collection | escape }}</strong>
+        <span class="ocs__caption">{{ cover.context | escape }}</span>
+      </a>
+    {% endfor %}
+  </div>
+  <a href="{{ '/gallery/#event-albums' | relative_url }}">Browse all event albums →</a>
 </section>
 {% include uesl-photo-viewer.html %}
 <script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>
 <script type="module" src="{{ '/assets/js/uesl-community/event-lists.mjs' | relative_url }}"></script>
 
-<section class="ocs__stack" aria-labelledby="getting-started-heading">
-  <h2 class="ocs__section-title" id="getting-started-heading">Your first visit starts here.</h2>
-  <div class="ocs__grid cols-2">
-    <section class="ocs__card ocs__stack">
-      <h3>Find your community</h3>
-      <p class="ocs__description">Explore UESL’s centers in San Diego and Imperial counties. Ask client services about enrollment, eligibility, and a scheduled tour.</p>
-      <ul class="ocs__links">
-        <li><a class="ocs__btn accent" href="{{ '/locations/' | relative_url }}">Find a location</a></li>
-        <li><a class="ocs__btn" href="{{ '/contact/?topic=enrollment' | relative_url }}">Ask about joining</a></li>
-      </ul>
-    </section>
-    <section class="ocs__card ocs__stack">
-      <h3>A little help getting started</h3>
-      <p class="ocs__description">Read UESL’s guide with a family member or support person, at your own pace.</p>
-      <ul class="ocs__links">
-        <li><a class="ocs__btn" href="https://www.unifiedesl.com/s/Getting-Started-with-UESL-pmgw.pdf">English guide (PDF)</a></li>
-        <li><a class="ocs__btn" href="https://www.unifiedesl.com/s/Getting-Started-with-UESL-En-Espanol.pdf" lang="es">Guía en español (PDF)</a></li>
-      </ul>
-    </section>
+<section class="ocs__card ocs__stack" aria-labelledby="getting-started-heading">
+  <h2 class="ocs__section-title" id="getting-started-heading">Planning your first visit?</h2>
+  <p>Find a center near you or ask the UESL team about enrollment and tours.</p>
+  <div class="ocs__links">
+    <a class="ocs__btn accent" href="{{ '/locations/' | relative_url }}">Find a location</a>
+    <a href="{{ '/contact/?topic=enrollment' | relative_url }}">Ask about joining</a>
   </div>
+  <details><summary>Getting-started guides</summary>
+    <ul>
+      <li><a href="https://www.unifiedesl.com/s/Getting-Started-with-UESL-pmgw.pdf">English guide (PDF)</a></li>
+      <li><a href="https://www.unifiedesl.com/s/Getting-Started-with-UESL-En-Espanol.pdf" lang="es">Guía en español (PDF)</a></li>
+    </ul>
+  </details>
 </section>
 
 <section class="ocs__stack" id="between-events" aria-labelledby="maker-heading">
-  <div class="ocs__grid cols-2">
-    <div class="ocs__stack">
-      <p class="ocs__caption">Between events</p>
-      <h2 class="ocs__section-title" id="maker-heading">Make something to play next time.</h2>
-      <p class="ocs__description">Try Game Maker at home. Build a level, create an open world, or design a race, then bring your ideas to your next get-together.</p>
-    </div>
-    <div class="ocs__stack">
-      <p class="ocs__description">Start small and explore at your own pace. The three builders and their setup guides are together on the Game Maker page.</p>
-      <ul class="ocs__links">
-        <li><a class="ocs__btn accent" href="{{ '/play/' | relative_url }}">Open Game Maker</a></li>
-      </ul>
-    </div>
-  </div>
+  <h2 class="ocs__section-title" id="maker-heading">Play between gatherings</h2>
+  <p>Build a level, create an open world, or design a race to share at your next game day.</p>
+  <div><a class="ocs__btn" href="{{ '/play/' | relative_url }}">Open Game Maker</a></div>
 </section>

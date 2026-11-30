@@ -1,5 +1,6 @@
 import { pythonURI, fetchOptions, baseurl } from '../api/config.js';
 import { putUpdate } from '../api/profile.js';
+import { mountMyEvents } from '../uesl-community/member-events.mjs';
 import { initAccountForm } from './profile-account.js';
 import { initPersonas } from './profile-personas.js';
 import { personaSections, personaTitle } from './profile-model.js';
@@ -18,6 +19,8 @@ try {
     status.textContent = `Signed in as ${user.name || user.uid}.`;
     if (form) {
       document.getElementById('profileContent').hidden = false;
+      mountMyEvents();
+      if (location.hash === '#my-events') document.getElementById('my-events').focus();
       [...form.elements].forEach(input => { input.disabled = false; });
       await initAccountForm({ api, form, saveButton: document.getElementById('saveChangesBtn'), status: document.getElementById('saveStatus') });
       const [all, mine] = await Promise.all([

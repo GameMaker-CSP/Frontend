@@ -48,7 +48,7 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
       more.hidden = feed === 'upcoming' || events.length < limit;
       const item = feed === 'albums' ? 'album' : 'event';
       status.textContent = offset ? `${offset} ${item}${offset === 1 ? '' : 's'} shown.` :
-        feed === 'albums' ? 'No event albums have been published yet.' : 'No confirmed events are listed yet.';
+        feed === 'albums' ? 'No event albums have been published yet.' : dates ? '' : 'No confirmed events are listed yet.';
       if (dates) {
         dates.dataset.liveCount = String(offset);
         refreshEvents(dates);
