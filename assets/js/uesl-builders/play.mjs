@@ -33,6 +33,12 @@ function selectBuilder(kind, { updateLocation = true, focus = false } = {}) {
   if (updateLocation) history.replaceState(null, '', builderLocation(location.href, kind));
 }
 
+document.querySelector('[data-start-workbench]').addEventListener('click', event => {
+  event.preventDefault();
+  selectBuilder('workbench', { focus: true });
+  root.scrollIntoView({block: 'start'});
+});
+
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectBuilder(tab.dataset.builder));
   tab.addEventListener('keydown', event => {
