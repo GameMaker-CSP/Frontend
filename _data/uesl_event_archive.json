@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sdfc-2024",
+    "title": "UESL × San Diego FC EAFC25 tournament",
+    "starts_on": "2024-10-19",
+    "location": "18 Threads, Mission Valley, San Diego",
+    "event_type": "Tournament",
+    "description": "UESL players joined San Diego FC for an EAFC25 tournament at the club’s Mission Valley shop.",
+    "source": "https://www.unifiedesl.com/theportal/uesl-x-sdfc-eaf25-2024-tournament"
+  },
+  {
+    "id": "san-marcos-arena-2025",
+    "title": "San Marcos arena ribbon cutting",
+    "starts_on": "2025-07-10",
+    "location": "TERI Campus of Life, 555 Deer Springs Road, San Marcos",
+    "event_type": "Grand opening",
+    "description": "UESL and TERI opened a gaming and technology arena on the TERI campus. The public program included a ribbon cutting and hands-on demonstrations.",
+    "source": "https://www.unifiedesl.com/theportal/uesl-teri-san-marcos-arena-opening"
+  },
+  {
+    "id": "super-smash-2026",
+    "title": "Unified Super Smash Grand Championship",
+    "starts_on": "2026-02-21",
+    "location": "Bornemann Theatre, TERI Campus of Life, San Marcos",
+    "event_type": "Tournament",
+    "description": "UESL scheduled a Super Smash Bros. championship for finalists from teams across San Diego and Imperial counties.",
+    "source": "https://www.unifiedesl.com/theportal/unified-super-smash-championship-sponsors-san-diego"
+  }
+]
