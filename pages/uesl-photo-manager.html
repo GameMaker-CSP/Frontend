@@ -1,13 +1,13 @@
 ---
 layout: uesl
-title: Staff photo manager
-description: Manage approved UESL event photos.
+title: Staff event manager
+description: Schedule gatherings, manage approved photos and check in attendees.
 permalink: /events/photos/manage/
 ---
 <header class="ocs__card ocs__stack">
   <p class="ocs__caption"><a href="{{ '/events/' | relative_url }}">Events &amp; gatherings</a> / Staff</p>
-  <h1 class="ocs__section-title">Event photo manager</h1>
-  <p class="ocs__description">Choose an event, then add approved photos and set the order they appear in.</p>
+  <h1 class="ocs__section-title">Staff event manager</h1>
+  <p class="ocs__description">Schedule a gathering, publish its album and check in guests.</p>
   <p id="manager-access" role="status">Checking staff access…</p>
   <div class="ocs__links">
     <a class="ocs__btn" id="manager-login" href="{{ '/login' | relative_url }}" hidden>Sign in with a staff account</a>
@@ -19,30 +19,56 @@ permalink: /events/photos/manage/
     <h2 id="choose-event">Choose an event</h2>
     <label class="ocs__field">Event <select id="managed-event" class="ocs__input"></select></label>
     <div class="ocs__links">
+      <button class="ocs__btn" type="button" id="new-event">New event</button>
       <a class="ocs__btn" id="view-managed-event" hidden>Open public event gallery</a>
       <button type="button" class="ocs__btn accent" id="publish-managed-event" hidden>Publish event and its approved photos</button>
     </div>
-    <details>
-      <summary>Create an event draft</summary>
+    <div id="event-preview" class="ocs__card ocs__stack" hidden>
+      <span id="preview-state" class="ocs__badge"></span>
+      <h3 id="preview-title"></h3>
+      <p id="preview-series" class="ocs__caption"></p>
+      <p id="preview-when"></p>
+      <p id="preview-location"></p>
+      <p id="preview-description"></p>
+      <div class="ocs__links"><button class="ocs__btn alert-red" id="cancel-event" type="button" hidden>Cancel this gathering</button></div>
+    </div>
+    <details id="editor">
+      <summary id="editor-label">Create an event draft</summary>
       <form id="create-event" class="ocs__stack">
-        <p class="ocs__description">Use confirmed event details. Start and end use your device’s time zone. Public event pages display Pacific time.</p>
+        <p class="ocs__description">Enter start and end in your device’s time zone (<span id="device-zone"></span>). The event time zone controls the time guests see.</p>
         <div class="ocs__grid cols-2">
-          <label class="ocs__field">Event title <input class="ocs__input" name="title" maxlength="160" required></label>
-          <label class="ocs__field">Venue <input class="ocs__input" name="location" maxlength="200" required></label>
-          <label class="ocs__field">Start <input class="ocs__input" type="datetime-local" name="starts_at" required></label>
-          <label class="ocs__field">End <input class="ocs__input" type="datetime-local" name="ends_at" required></label>
+          <label class="ocs__field">Event title <input class="ocs__input" name="title" maxlength="180" required></label>
+          <label class="ocs__field">Venue <input class="ocs__input" name="location" maxlength="255" required></label>
+          <label class="ocs__field">Start <input class="ocs__input" type="datetime-local" step="1" name="starts_at" required></label>
+          <label class="ocs__field">End <input class="ocs__input" type="datetime-local" step="1" name="ends_at" required></label>
+          <label class="ocs__field">Event type <input class="ocs__input" name="event_type" value="Gathering" maxlength="80" required></label>
+          <label class="ocs__field">Event time zone <input class="ocs__input" name="timezone" value="America/Los_Angeles" list="event-zones" maxlength="80" required></label>
+          <datalist id="event-zones"><option value="America/Los_Angeles"></option><option value="America/Denver"></option><option value="America/Chicago"></option><option value="America/New_York"></option><option value="UTC"></option></datalist>
         </div>
-        <label class="ocs__field">Description <textarea class="ocs__input" name="description" rows="3" maxlength="2000" required></textarea></label>
-        <div><button class="ocs__btn" type="submit">Save draft</button></div>
+        <label class="ocs__field">Event series <select class="ocs__input" name="series_id"><option value="">One-time gathering</option></select></label>
+        <label class="ocs__field">Description <textarea class="ocs__input" name="description" rows="3" maxlength="4000" required></textarea></label>
+        <div><button id="save-event" class="ocs__btn" type="submit">Save draft</button></div>
       </form>
+      <details><summary>Create a series</summary>
+        <form id="create-series" class="ocs__stack">
+          <label class="ocs__field">Series name <input class="ocs__input" name="title" maxlength="180" required></label>
+          <div><button class="ocs__btn" type="submit">Add series</button></div>
+        </form>
+      </details>
     </details>
   </section>
   <p id="manager-status" role="status"></p>
+  <section id="event-roster" class="ocs__card ocs__stack" aria-labelledby="roster-heading" hidden>
+    <h2 id="roster-heading">Guest check-in</h2>
+    <p id="roster-count" role="status"></p>
+    <div id="roster-list" class="ocs__stack"></div>
+    <div><button id="refresh-roster" class="ocs__btn" type="button">Refresh guest list</button></div>
+  </section>
   <section id="manage-album" class="ocs__stack" aria-labelledby="manage-album-heading" hidden>
     <form id="upload-photo" class="ocs__card ocs__stack">
       <h2 id="manage-album-heading">Add a photo</h2>
       <label class="ocs__field">JPEG, PNG or WebP (up to 4 MB) <input class="ocs__input" type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label>
-      <label class="ocs__field">Public caption (event, venue, or program) <textarea class="ocs__input" name="caption" rows="2" maxlength="400" required></textarea></label>
+      <label class="ocs__field">Public caption (event, venue, or program) <textarea class="ocs__input" name="caption" rows="2" maxlength="300" required></textarea></label>
       <div class="ocs__grid cols-2">
         <label class="ocs__field">Alt text (what the image shows) <input class="ocs__input" name="alt" maxlength="240" required></label>
         <label class="ocs__field">Public photo credit <input class="ocs__input" name="credit" maxlength="160" required></label>

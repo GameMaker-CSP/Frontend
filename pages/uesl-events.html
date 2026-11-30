@@ -8,20 +8,57 @@ permalink: /events/
 <section class="ocs__stack" aria-labelledby="events-heading">
   <header class="ocs__card ocs__infograph-header">
     <p class="ocs__caption">Together, in person</p>
-    <h1 class="ocs__section-title" id="events-heading">Make time to play together.</h1>
+    <h1 class="ocs__section-title" id="events-heading">Events &amp; gatherings</h1>
     <p class="ocs__description">Meet people, try games, and enjoy being part of a team. Find your next UESL gathering or talk with the team about bringing a gaming event to your community.</p>
     <ul class="ocs__links">
       <li><a class="ocs__btn fill" href="#dates">Find a gathering</a></li>
-      <li><a class="ocs__btn" href="{{ '/gallery/#event-albums' | relative_url }}">Browse event albums</a></li>
+      <li><a class="ocs__btn" href="?view=archive#event-calendar">Past events</a></li>
     </ul>
   </header>
-  <section class="ocs__stack" id="dates" aria-labelledby="dates-heading" data-event-feed="all">
-    <h2 id="dates-heading">Event dates</h2>
+  <section class="ocs__stack" id="dates" aria-labelledby="dates-heading" data-event-feed="upcoming">
+    <h2 id="dates-heading">Next gatherings</h2>
     <p data-event-status role="status">Loading live events…</p>
     <div class="ocs__grid cols-2" data-event-items></div>
     {% include uesl-events.html %}
+    {% assign latest_report = site.data.uesl_event_archive | sort: 'starts_on' | last %}
+    {% if latest_report %}
+    <p><a href="?view=calendar&amp;month={{ latest_report.starts_on | slice: 0, 7 }}&amp;day={{ latest_report.starts_on }}#event-calendar">See {{ latest_report.title | escape }} on the calendar</a></p>
+    {% endif %}
   </section>
-  <p><a href="{{ '/events/photos/manage/' | relative_url }}">Staff: manage event photos</a></p>
+  <section id="event-calendar" class="ocs__stack" aria-labelledby="calendar-title">
+    <h2 id="calendar-title">Community calendar</h2>
+    <div class="ocs__links" role="group" aria-label="Event view">
+      <button class="ocs__btn fill" type="button" data-calendar-view="calendar" aria-pressed="true">Calendar</button>
+      <button class="ocs__btn" type="button" data-calendar-view="list" aria-pressed="false">List</button>
+      <button class="ocs__btn" type="button" data-calendar-view="archive" aria-pressed="false">Past events</button>
+    </div>
+    <div class="ocs__card ocs__stack">
+      <div class="ocs__grid">
+        <label class="ocs__field" id="month-field">Month<input class="ocs__input" id="calendar-month" type="month" min="1900-01" max="9998-12"></label>
+        <label class="ocs__field" id="year-field" hidden>Year<select class="ocs__input" id="archive-year"><option value="">All years</option></select></label>
+        <label class="ocs__field">Event type<select class="ocs__input" id="calendar-type"><option value="">All types</option></select></label>
+        <label class="ocs__field" id="series-field" hidden>Series<select class="ocs__input" id="archive-series"><option value="">All series</option></select></label>
+      </div>
+      <div class="ocs__links" id="month-controls">
+        <button class="ocs__btn" type="button" id="previous-month">Previous month</button>
+        <button class="ocs__btn" type="button" id="current-month">This month</button>
+        <button class="ocs__btn" type="button" id="next-month">Next month</button>
+      </div>
+      <script type="application/json" id="published-event-reports">{{ site.data.uesl_event_archive | jsonify | replace: '<', '\u003c' }}</script>
+      <p role="status" id="calendar-status">Loading the calendar…</p>
+      <div id="calendar-grid" class="ocs__table-wrap"></div>
+      <div><button id="calendar-retry" class="ocs__btn" type="button" hidden>Retry calendar</button></div>
+    </div>
+    <section class="ocs__stack" aria-labelledby="calendar-results-heading">
+      <div class="ocs__links">
+        <h3 id="calendar-results-heading" tabindex="-1">Gatherings this month</h3>
+        <button id="clear-calendar-day" class="ocs__btn" type="button" hidden>Show the whole month</button>
+        <button id="clear-calendar-before" class="ocs__btn" type="button" hidden>Show all past editions</button>
+      </div>
+      <div class="ocs__stack" id="calendar-results"></div>
+    </section>
+  </section>
+  <p><a href="{{ '/events/photos/manage/' | relative_url }}">Staff event manager</a></p>
   <div class="ocs__grid cols-2">
     <section class="ocs__card ocs__stack" aria-labelledby="party-heading">
       <h2 id="party-heading">Bring people together</h2>
@@ -45,3 +82,4 @@ permalink: /events/
   <p class="ocs__description">For program information, visit <a href="https://www.unifiedesl.com/">UESL’s official website</a>.</p>
 </section>
 <script type="module" src="{{ '/assets/js/uesl-community/event-lists.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/js/uesl-community/event-calendar.mjs' | relative_url }}"></script>

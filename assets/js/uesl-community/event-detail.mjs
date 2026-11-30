@@ -1,5 +1,7 @@
 import { isEventId, node, request, timestamp } from './event-api.mjs';
 import { mountPhotoViewer, photoFigure } from './photo-gallery.mjs';
+import { mountRsvp } from './member-events.mjs';
+import { communityRequest } from './community.mjs';
 import { mountDiscussion } from './event-discussion.mjs';
 
 const $ = id => document.getElementById(id);
@@ -41,7 +43,15 @@ async function loadEvent() {
     return;
   }
   try {
-    const event = await request(`/${eventId}`);
+    const event = await communityRequest(`/events/${eventId}`);
+    if (event.series_id) {
+      const link = $('previous-editions');
+      const url = new URL(link.href);
+      url.search = new URLSearchParams({view: 'archive', series: event.series_id, before: event.starts_at_utc});
+      url.hash = 'event-calendar';
+      link.href = url;
+      $('previous-editions-item').hidden = false;
+    }
     $('event-title').textContent = event.title;
     document.title = `${event.title} — Unified Esports League`;
     $('event-time').replaceChildren(...['starts_at_utc', 'ends_at_utc'].flatMap((key, index) => {
@@ -61,6 +71,7 @@ async function loadEvent() {
     }
     loadAlbum();
     mountDiscussion(eventId);
+    mountRsvp(event);
   } catch (error) {
     $('event-load').textContent = error.status === 404 ? 'This event was not found or is not public.' : 'Could not load this event.';
     $('event-retry').hidden = error.status === 404;

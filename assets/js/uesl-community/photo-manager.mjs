@@ -1,4 +1,5 @@
 import { button, eventLink, isEventId, node, request, timestamp, upload } from './event-api.mjs';
+import { communityRequest } from './community.mjs';
 import { mountPhotoViewer, photoFigure } from './photo-gallery.mjs';
 
 const $ = id => document.getElementById(id);
@@ -11,7 +12,11 @@ const uploadForm = $('upload-photo');
 const createForm = $('create-event');
 const progress = $('upload-progress');
 const uploadStatus = $('upload-status');
+const fields = createForm.elements;
+const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+$('device-zone').textContent = localZone;
 let events = [];
+let rosterGeneration = 0;
 let album = null;
 let busy = false;
 let generation = 0;
@@ -30,26 +35,29 @@ async function initialise(preferred) {
   access.textContent = 'Checking staff access…';
   try {
     const all = [];
-    let page;
+    let page = 1, records;
     do {
-      page = await request(`/manage?limit=100&offset=${all.length}`);
-      all.push(...page);
-    } while (page.length === 100);
+      records = await communityRequest('/staff/events?page=' + page++);
+      all.push(...records);
+    } while (records.length === 50);
+    const series = await communityRequest('/series');
+    fields.series_id.replaceChildren(new Option('One-time gathering', ''));
+    for (const item of series) fields.series_id.add(new Option(item.title, item.id));
     events = all;
-    select.replaceChildren(new Option('Choose an event', ''));
+    select.replaceChildren(new Option('Create a new event', ''));
     for (const event of events) {
       select.add(new Option(`${event.title} — ${timestamp(event.starts_at_utc, event.timezone)} (${event.state})`, event.id));
     }
     select.value = events.some(event => String(event.id) === String(preferred)) ? String(preferred) : '';
     $('manager').hidden = false;
     access.textContent = events.length ? '' : 'No events yet. Create a draft to begin.';
-    await loadAlbum();
+    await showSelection();
   } catch (error) {
     $('manager').hidden = true;
     $('manager-login').hidden = error.status !== 401;
     $('manager-retry').hidden = [401, 403].includes(error.status);
-    access.textContent = error.status === 401 ? 'Sign in to manage event photos.' :
-      error.status === 403 ? 'Only UESL staff can manage event photos.' : 'Could not verify staff access. Try again.';
+    access.textContent = error.status === 401 ? 'Sign in to manage events.' :
+      error.status === 403 ? 'Only UESL staff can manage events.' : 'Could not verify staff access. Try again.';
   }
 }
 
@@ -97,10 +105,43 @@ function renderAlbum() {
     actions.append(coverButton, earlier, later, remove);
     container.dataset.photoId = photo.id;
     container.append(node('p', `${index + 1}. ${cover ? 'Cover photo' : 'Gallery photo'}`, 'ocs__badge'),
-      photoFigure(photo), node('p', `Permission: ${photo.permission}`, 'ocs__caption'), actions);
+      photoFigure(photo), node('p', `Permission: ${photo.permission}`, 'ocs__caption'), photoEditor(photo), actions);
     gallery.append(container);
   });
   setBusy(busy);
+}
+
+function photoEditor(photo) {
+  const details = node('details', '', 'ocs__stack');
+  const form = node('form', '', 'ocs__stack');
+  const feedback = node('p');
+  feedback.setAttribute('role', 'status');
+  for (const key of ['caption', 'alt', 'credit']) {
+    const label = uploadForm.elements[key].closest('label').cloneNode(true);
+    label.querySelector('[name]').value = photo[key];
+    form.append(label);
+  }
+  const save = node('button', 'Save photo details', 'ocs__btn');
+  save.type = 'submit';
+  form.append(save, feedback);
+  details.append(node('summary', 'Edit photo details'), form);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    const data = Object.fromEntries(new FormData(form));
+    setBusy(true);
+    try {
+      await communityRequest('/photos/' + photo.id, 'PATCH', data);
+      status.textContent = 'Photo details saved.';
+      await loadAlbum();
+      gallery.querySelector(`[data-photo-id="${photo.id}"] summary`)?.focus();
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      setBusy(false);
+    }
+  });
+  return details;
 }
 
 async function arrange(photoId, action) {
@@ -143,20 +184,99 @@ async function deletePhoto(photo) {
   }
 }
 
+function deviceTime(utc) {
+  const date = new Date(utc);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
+
+async function showSelection() {
+  const event = events.find(item => String(item.id) === select.value);
+  createForm.reset();
+  $('editor').open = !event;
+  $('editor-label').textContent = event ? 'Edit event details' : 'Create an event draft';
+  $('save-event').textContent = event ? 'Save changes' : 'Save draft';
+  $('event-preview').hidden = !event;
+  $('event-roster').hidden = !event || event.state === 'draft';
+  if (event) {
+    for (const key of ['title', 'location', 'description', 'timezone', 'event_type']) fields[key].value = event[key];
+    fields.series_id.value = event.series_id ?? '';
+    fields.starts_at.value = deviceTime(event.starts_at_utc);
+    fields.ends_at.value = deviceTime(event.ends_at_utc);
+    $('preview-title').textContent = event.title;
+    $('preview-series').textContent = [event.event_type, fields.series_id.selectedOptions[0]?.textContent].filter(Boolean).join(' · ');
+    $('preview-location').textContent = event.location;
+    $('preview-description').textContent = event.description;
+    $('preview-when').textContent = timestamp(event.starts_at_utc, event.timezone) + ' – ' + timestamp(event.ends_at_utc, event.timezone);
+    $('preview-state').textContent = event.state === 'draft' ? 'Draft preview' : event.state;
+    $('cancel-event').hidden = event.state !== 'published';
+  }
+  await Promise.all([loadAlbum(), loadRoster()]);
+}
+
+async function loadRoster() {
+  const current = ++rosterGeneration;
+  const id = select.value;
+  const list = $('roster-list'), count = $('roster-count');
+  list.replaceChildren();
+  if ($('event-roster').hidden) return;
+  count.textContent = 'Loading guest list…';
+  try {
+    const rows = await communityRequest('/events/' + id + '/roster');
+    if (current !== rosterGeneration) return;
+    count.textContent = rows.length
+      ? rows.filter(row => row.attending).length + ' attending · ' + rows.filter(row => row.checked_in).length + ' checked in'
+      : 'No guests have responded yet.';
+    for (const row of rows) {
+      const card = node('div', '', 'ocs__links');
+      const label = row.checked_in ? 'Undo check-in' : 'Check in';
+      const control = button(label, async () => {
+        if (busy) return;
+        setBusy(true);
+        try {
+          await communityRequest('/events/' + id + '/roster/' + row.user_id, 'PUT', {checked_in: !row.checked_in});
+          await loadRoster();
+          status.textContent = row.name + (row.checked_in ? ' check-in removed.' : ' checked in.');
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          setBusy(false);
+          list.querySelector('[data-guest="' + row.user_id + '"]')?.focus();
+        }
+      });
+      control.dataset.guest = row.user_id;
+      control.setAttribute('aria-label', label + ' for ' + row.name);
+      card.append(node('strong', row.name), node('span', row.attending ? 'RSVP: attending' : 'RSVP: cancelled'),
+        node('span', row.checked_in ? 'Checked in' : 'Not checked in'), control);
+      list.append(card);
+    }
+    setBusy(busy);
+  } catch (error) {
+    if (current === rosterGeneration) count.textContent = error.message;
+  }
+}
+$('refresh-roster').addEventListener('click', loadRoster);
+
 select.addEventListener('change', () => {
   uploadForm.reset();
   uploadStatus.textContent = '';
   status.textContent = '';
-  loadAlbum();
+  showSelection();
+});
+$('new-event').addEventListener('click', () => {
+  select.value = '';
+  select.dispatchEvent(new Event('change'));
+  fields.title.focus();
 });
 $('manager-retry').addEventListener('click', () => initialise(select.value));
-$('publish-managed-event').addEventListener('click', async () => {
-  if (busy || !window.confirm('Publish this confirmed event and its approved photos?')) return;
+
+async function changeState(state) {
+  const publish = state === 'published';
+  if (busy || !window.confirm(publish ? 'Publish the saved event details and its approved photos?' : 'Cancel this gathering? Visitors will see that it was cancelled.')) return;
   const id = select.value;
   setBusy(true);
   try {
-    await request(`/${id}/state`, 'PUT', { state: 'published' });
-    status.textContent = 'Event published.';
+    await communityRequest('/events/' + id, 'PATCH', { state });
+    status.textContent = publish ? 'Event published.' : 'Event cancelled.';
     await initialise(id);
   } catch (error) {
     status.textContent = error.message;
@@ -164,26 +284,57 @@ $('publish-managed-event').addEventListener('click', async () => {
     setBusy(false);
     select.focus();
   }
+}
+$('publish-managed-event').addEventListener('click', () => changeState('published'));
+$('cancel-event').addEventListener('click', () => changeState('cancelled'));
+
+$('create-series').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const form = event.currentTarget;
+  const title = form.elements.title.value.trim();
+  setBusy(true);
+  try {
+    const result = await communityRequest('/series', 'POST', {title});
+    fields.series_id.add(new Option(result.title, result.id));
+    fields.series_id.value = result.id;
+    form.reset();
+    form.closest('details').open = false;
+    status.textContent = 'Series selected. Save the event to attach it.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
 });
 
 createForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (busy) return;
+  const id = select.value;
   const data = Object.fromEntries(new FormData(createForm));
+  const start = new Date(data.starts_at), end = new Date(data.ends_at);
+  if (!(end > start)) {
+    status.textContent = 'Choose an end time after the start.';
+    fields.ends_at.focus();
+    return;
+  }
+  data.starts_at_utc = start.toISOString();
+  data.ends_at_utc = end.toISOString();
+  delete data.starts_at;
+  delete data.ends_at;
+  data.series_id = data.series_id ? Number(data.series_id) : null;
   setBusy(true);
-  status.textContent = 'Saving draft…';
+  status.textContent = 'Saving event…';
   try {
-    for (const key of ['starts_at', 'ends_at']) data[key] = new Date(data[key]).toISOString();
-    const result = await request('', 'POST', data);
-    createForm.reset();
-    createForm.closest('details').open = false;
-    status.textContent = 'Draft saved. Add approved photos before publishing.';
+    const result = await communityRequest(id ? '/events/' + id : '/events', id ? 'PATCH' : 'POST', data);
+    status.textContent = id ? 'Event details saved.' : 'Draft saved. Review the details before publishing.';
     await initialise(result.id);
   } catch (error) {
     status.textContent = error.message;
   } finally {
     setBusy(false);
-    if (!createForm.closest('details').open) select.focus();
+    if (!$('editor').open) select.focus();
   }
 });
 

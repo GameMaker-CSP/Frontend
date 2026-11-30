@@ -1,2 +1,4 @@
 - title: Profile settings
   url: /profile
+- title: My events
+  url: /profile#my-events

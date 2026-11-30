@@ -10,9 +10,9 @@ All additions reuse the UESL shell and OCS components; no CSS or Sass was added.
 | Route | Purpose | Content source |
 | --- | --- | --- |
 | `/` | Community homepage and between-events activity | `pages/uesl-home.html` and the includes below |
-| `/events/` | Live gathering list, parties, venue inquiries, and tours | `/api/events`, with `_data/uesl_events.json` as a static fallback |
+| `/events/` | Calendar, upcoming gatherings, historical editions and inquiries | `/api/events`, with `_data/uesl_events.json` as a static fallback |
 | `/events/detail/?event=<id>` | Event occurrence, album, and discussion | `assets/js/uesl-community/event-detail.mjs`, `/api/events/<id>` |
-| `/events/photos/manage/` | Staff photo manager | `assets/js/uesl-community/photo-manager.mjs`, authorized event and photo endpoints |
+| `/events/photos/manage/` | Staff event, photo and attendance manager | `assets/js/uesl-community/photo-manager.mjs`, authorized event and photo endpoints |
 | `/announcements/` | Dated operating notices | `_data/uesl_announcements.json`, `_includes/uesl-announcements.html` |
 | `/gallery/` | Event album index and community photos grouped by event or program | `/api/events?albums=true`, `_data/uesl_gallery.json` |
 | `/locations/` | Verified addresses and map links | `_data/uesl_locations.json` |
@@ -78,17 +78,24 @@ bash scripts/test_frontend.sh
 BUNDLE_GEMFILE=Gemfile.local bundle exec ruby tests/community_render_test.rb
 ```
 
-The full frontend suite passes 109 tests. The additional real Liquid/Jekyll
+The frontend suite includes community page and calendar regression checks. The additional real Liquid/Jekyll
 render check covers the UTC/Pacific boundary, escaped event text, and populated
 and empty schedules. Browser checks covered 1366px desktop, 920px navigation,
 390px mobile pages/menu, required form fields, query preselection, encoded email
 preview, and stale-draft invalidation. No messages were sent. Existing legacy
 duplicate-output warnings remain in the build, outside these routes.
 
-All requested community features and verification are complete locally. Public
-event publication awaits real dates from UESL; production deployment remains
-paused. Earlier builder, account, and deployment changes in the working tree
-are separate from these focused community commits.
+### Reviewing the events workflow
+
+1. From Home, select **View event calendar → Past events**. Choose a year and open a gathering on the calendar. The October 2024, July 2025 and February 2026 entries come from UESL publications linked on each card. These archive records use confirmed dates and have no registration.
+2. From Events, open **Staff event manager**. An admin or teacher can save a draft, preview it, edit the venue, then publish when an organizer confirms the gathering. Refresh Events as a visitor to see it. Use a private local database when practicing with sample dates.
+3. As a member, RSVP from event details and open **Profile → My events**. Staff can check guests in from the roster. Reload the member profile to see the attendance update. Photos and comments stay with that occurrence.
+4. From **Game Maker → Make your first game**, choose the OpenCS Workbench, change the background, run the game and export the workspace JSON.
+
+[Homepage](evidence/community-calendar/uesl-home-1280.jpg) ·
+[Historical calendar](evidence/community-calendar/uesl-calendar-july.jpg) ·
+[Private test account history](evidence/community-calendar/uesl-member-history-mobile.jpg) ·
+[Mobile builder guide](evidence/community-calendar/uesl-workbench-guide-mobile.jpg).
 
 ### Shared event and photo components
 
@@ -104,7 +111,7 @@ The walkthrough also checked rejected uploads, broken thumbnails, member
 access denial, a failed discussion read, and a failed post that kept its draft.
 
 1. Sign in with an existing UESL staff account (Teacher or Admin) and open
-   **Staff: manage event photos** from `/events/`. Choose a confirmed event or
+   **Staff event manager** from `/events/`. Choose a confirmed event or
    create a draft. Upload two approved JPEG, PNG, or WebP photos. Enter the event or venue for the caption, concise alt text, the public credit, and an internal
    permission reference. Keep participant names out unless approved.
 2. Reorder the photos with **Move earlier/later** and use **Set as cover**.
@@ -122,7 +129,7 @@ Checks:
 BUNDLE_GEMFILE=Gemfile.local bundle exec jekyll build --config _config.yml,_config.local.yml
 node --test tests/community-pages.test.cjs tests/community-inquiry.test.mjs tests/rendered-pages.test.cjs
 BUNDLE_GEMFILE=Gemfile.local bundle exec ruby tests/community_render_test.rb
-(cd ../Backend && venv/bin/python -m unittest discover -s tests -p test_community_events.py)
+(cd ../Backend && .venv/bin/python -m unittest discover -s tests -p test_community_events.py)
 ```
 
 The frontend and Backend must be deployed together to use live event features.
