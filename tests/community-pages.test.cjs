@@ -24,13 +24,15 @@ test('community routes render one title, valid section targets, and working loca
   }
 });
 
-test('homepage leads with gatherings and places Game Maker after community content', () => {
+test('homepage leads with gatherings and links to the community hub', () => {
   const html = read('_site/index.html');
   const hero = html.match(/<section id="home"[\s\S]*?<\/section>/)[0];
   assert.match(hero, /href="\/events\/"/);
   assert.doesNotMatch(hero, /href="\/play\//);
-  const positions = ['gatherings', 'announcements', 'photos-heading', 'getting-started-heading', 'between-events'].map(id => html.indexOf(`id="${id}"`));
-  assert.ok(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1])));
+  const hub = html.match(/<nav[^>]+aria-label="Explore UESL"[\s\S]*?<\/nav>/)[0];
+  for (const route of ['events', 'gallery', 'play', 'locations', 'announcements', 'contact']) assert.ok(hub.includes(`href="/${route}/"`));
+  assert.match(html, /id="gatherings"/);
+  assert.match(html, /id="announcements"/);
   assert.match(html, /href="\/play\/"/);
 });
 
