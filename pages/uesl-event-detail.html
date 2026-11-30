@@ -20,10 +20,21 @@ permalink: /events/detail/
       <li><a class="ocs__btn fill" id="event-inquire" href="{{ '/contact/?topic=event' | relative_url }}">Ask the team about attending</a></li>
       <li><a class="ocs__btn" href="#event-photos">Photos</a></li>
       <li><a class="ocs__btn" href="#discussion">Discussion</a></li>
+      <li id="previous-editions-item" hidden><a class="ocs__btn" id="previous-editions" href="{{ '/events/' | relative_url }}">Past editions</a></li>
     </ul>
   </div>
 </header>
 <div id="event-content" class="ocs__stack" hidden>
+  <section class="ocs__card ocs__stack" aria-labelledby="rsvp-heading">
+    <h2 id="rsvp-heading">Your RSVP</h2>
+    <p id="rsvp-status" role="status">Checking your RSVP…</p>
+    <div class="ocs__links">
+      <button type="button" id="rsvp-action" class="ocs__btn accent fill" hidden></button>
+      <button type="button" id="rsvp-retry" class="ocs__btn" hidden>Check RSVP again</button>
+      <a id="rsvp-signin" href="{{ '/login' | relative_url }}" class="ocs__btn" hidden>Sign in to RSVP</a>
+      <a id="rsvp-history" href="{{ '/profile#my-events' | relative_url }}" hidden>My events</a>
+    </div>
+  </section>
   <section id="event-photos" class="ocs__stack" aria-labelledby="event-photos-heading">
     <header>
       <h2 class="ocs__section-title" id="event-photos-heading">Event photos</h2>
