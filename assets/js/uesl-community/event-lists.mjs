@@ -7,7 +7,9 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
   const feed = section.dataset.eventFeed;
   const list = section.querySelector('[data-event-items]');
   const status = section.querySelector('[data-event-status]');
-  const limit = feed === 'upcoming' ? 2 : 20;
+  const agenda = feed === 'fortnight';
+  const upcoming = agenda || feed === 'upcoming';
+  const limit = upcoming ? 2 : 20;
   let offset = 0;
   let generation = 0;
   const fallback = section.querySelector('[data-community-feed]');
@@ -15,7 +17,7 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
   const more = button('Load more', () => load());
   more.hidden = true;
   section.append(more);
-  const path = feed === 'albums' ? 'albums=true&' : feed === 'upcoming' ? 'upcoming=true&' : '';
+  const path = feed === 'albums' ? 'albums=true&' : upcoming ? 'upcoming=true&' : '';
 
   async function load(reset = false) {
     const run = ++generation;
@@ -26,7 +28,23 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
       const events = await request(`?${path}limit=${limit}&offset=${offset}`);
       if (run !== generation) return;
       fallback?.replaceChildren();
-      for (const event of events) {
+      const now = Date.now();
+      const end = now + 14 * 24 * 60 * 60 * 1000;
+      const shown = agenda ? events.filter(event => event.state === 'published' &&
+        Date.parse(event.ends_at_utc) >= now && Date.parse(event.starts_at_utc) < end) : events;
+      for (const event of shown) {
+        if (agenda) {
+          const row = node('article');
+          const title = node('a', event.title);
+          title.href = eventLink(event.id);
+          const when = node('time', timestamp(event.starts_at_utc,event.timezone));
+          when.dateTime = event.starts_at_utc;
+          const meta = node('p','','ocs__caption');
+          meta.append(when, ' · ', event.location);
+          row.append(title,meta);
+          list.append(row);
+          continue;
+        }
         const card = node('article', '', 'ocs__card ocs__stack');
         const title = node('h3', event.title);
         const date = node('time', timestamp(event.starts_at_utc, event.timezone));
@@ -45,10 +63,11 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
       }
       offset += events.length;
       more.textContent = 'Load more';
-      more.hidden = feed === 'upcoming' || events.length < limit;
+      more.hidden = upcoming || events.length < limit;
       const item = feed === 'albums' ? 'album' : 'event';
       status.textContent = offset ? `${offset} ${item}${offset === 1 ? '' : 's'} shown.` :
         feed === 'albums' ? 'No event albums have been published yet.' : dates ? '' : 'No confirmed events are listed yet.';
+      if (agenda) status.textContent = shown.length ? '' : 'No gatherings are scheduled in the next 14 days.';
       if (dates) {
         dates.dataset.liveCount = String(offset);
         refreshEvents(dates);

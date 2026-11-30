@@ -6,6 +6,9 @@ const el = id => document.getElementById(id);
 const query = new URL(location.href).searchParams;
 const today = () => localDay(Date.now());
 const reports = (JSON.parse(el('published-event-reports').textContent) || []).map(reportEvent);
+const closures = JSON.parse(el('calendar-closures').textContent).map(notice => reportEvent({
+  ...notice, event_type:'Closure', description:notice.body, closure:true
+}));
 const views = ['calendar','list','archive'];
 let view = views.includes(query.get('view')) ? query.get('view') : 'calendar';
 let month = monthIsValid(query.get('month')) ? query.get('month') : today().slice(0,7);
@@ -50,13 +53,15 @@ function eventCard(event) {
   }
   const title = node('h4');
   title.append(link);
-  const time = node('time',event.source ? prettyDay(event.startDay) : timestamp(event.starts_at_utc,event.timezone));
+  const time = node('time',event.dates || (event.source ? prettyDay(event.startDay) : timestamp(event.starts_at_utc,event.timezone)));
   time.dateTime = event.source ? event.startDay : event.starts_at_utc;
   const meta = node('div','','ocs__links');
   meta.append(time,node('span',event.location));
   if (event.state === 'cancelled') meta.append(node('strong','Cancelled','ocs__status-pill ocs__status-pill--warn'));
   article.append(title,meta,node('p',event.description,'ocs__description'));
-  if (event.source) {
+  if (event.closure) {
+    link.href = event.source;
+  } else if (event.source) {
     const source = node('a','Read the UESL event report');
     source.href = event.source; article.append(source);
   }
@@ -71,6 +76,13 @@ function selectDay(key) {
 
 // OCS student/calendar uses FullCalendar 5 with three day-grid views.
 const narrow = matchMedia('(max-width: 680px)');
+const filters = el('calendar-filters');
+function sizeFilters() {
+  filters.open = !narrow.matches;
+  filters.querySelector('summary').hidden = !narrow.matches;
+}
+sizeFilters();
+narrow.addEventListener('change', sizeFilters);
 const viewButtons = 'dayGridMonth,dayGridWeek,dayGridDay';
 const toolbar = () => narrow.matches
   ? {left:'prev,next', center:'title', right:'today'}
@@ -82,9 +94,10 @@ const calendar = new FullCalendar.Calendar(el('uesl-calendar'), {
   initialDate: day || (month === today().slice(0,7) ? today() : month + '-01'),
   initialView: 'dayGridMonth',
   headerToolbar: toolbar(),
-  footerToolbar: narrow.matches ? {right:viewButtons} : false,
+  footerToolbar: narrow.matches ? {left:viewButtons} : false,
   height: 'auto',
   dayMaxEvents: true,
+  views: {dayGridMonth: {titleFormat: {month:narrow.matches ? 'short' : 'long', year:'numeric'}}},
   buttonText: {today:'Today', month:'Month', week:'Week', day:'Day'},
   datesSet(info) {
     const first = dateKey(info.start);
@@ -98,7 +111,7 @@ const calendar = new FullCalendar.Calendar(el('uesl-calendar'), {
 });
 narrow.addEventListener('change', () => calendar.batchRendering(() => {
   calendar.setOption('headerToolbar', toolbar());
-  calendar.setOption('footerToolbar', narrow.matches ? {right:viewButtons} : false);
+  calendar.setOption('footerToolbar', narrow.matches ? {left:viewButtons} : false);
 }));
 
 function displayEvents(events) {
@@ -112,7 +125,7 @@ function displayEvents(events) {
         // Place each gathering on the venue’s calendar date; its detail link supplies the time.
         start: event.startDay, end: dateKey(end), allDay: true,
         url: event.source || eventLink(event.id),
-        classNames: [event.source ? 'priority-p2' : 'priority-p1']
+        classNames: [event.closure ? 'fc-event-break' : event.source ? 'priority-p2' : 'priority-p1']
       };
     }));
   });
@@ -124,7 +137,7 @@ function render() {
   const search = el('calendar-search').value.trim().toLowerCase();
   const start = el('filter-start').value, end = el('filter-end').value;
   const period = view === 'calendar' && range ? range : {first:cells[0],last:cells.at(-1)};
-  const visible = rows.filter(e => (source === 'all' || source === (e.source ? 'reports' : 'events')) &&
+  const visible = rows.filter(e => (source === 'all' || source === (e.closure ? 'closures' : e.source ? 'reports' : 'events')) &&
     (!search || [e.title,e.location,e.description].join(' ').toLowerCase().includes(search)) &&
     (!start || e.endDay >= start) && (!end || e.startDay <= end) &&
     (!type || e.event_type === type) && (archive ?
@@ -138,9 +151,9 @@ function render() {
   el('calendar-results-heading').textContent = archive ? (before ? 'Previous editions' : 'Past gatherings') :
     day ? prettyDay(day) : view === 'calendar' ? calendar.view.title : prettyMonth();
   const status = el('calendar-status');
-  status.textContent = filtered.length ? filtered.length + (filtered.length === 1 ? ' gathering' : ' gatherings') :
-    archive ? 'No past gatherings match these filters.' : day ? 'No gatherings on this date.' : 'No gatherings scheduled for this month with these filters.';
-  if (reportsOnly) status.append(' The live calendar is unavailable. Only published UESL reports are shown.');
+  status.textContent = filtered.length ? filtered.length + (filtered.length === 1 ? ' entry' : ' entries') :
+    archive ? 'No past gatherings match these filters.' : day ? 'No gatherings on this date.' : 'No calendar entries match this view.';
+  if (reportsOnly) status.append(' The live calendar is unavailable. Showing published UESL dates only.');
   const results = el('calendar-results');
   results.replaceChildren();
   if (archive) {
@@ -159,6 +172,9 @@ function render() {
 async function load() {
   const version = ++requestNumber;
   const archive = view === 'archive';
+  const closureChip = document.querySelector('[data-source="closures"]');
+  closureChip.hidden = archive;
+  if (archive && source === 'closures') document.querySelector('[data-source="all"]').click();
   updateLocation();
   el('month-field').hidden = archive;
   el('uesl-calendar').hidden = view !== 'calendar';
@@ -177,7 +193,8 @@ async function load() {
   const days = monthCells(month).filter(Boolean);
   const first = view === 'calendar' && range ? range.first : days[0];
   const last = view === 'calendar' && range ? range.last : days.at(-1);
-  const sourced = reports.filter(e => archive ? e.endDay < localDay(cutoff) : inPeriod(e,first,last));
+  const publications = archive ? reports : [...reports, ...closures];
+  const sourced = publications.filter(e => archive ? e.endDay < localDay(cutoff) : inPeriod(e,first,last));
   reportsOnly = false;
   try {
     const window = view === 'calendar' && range ? {

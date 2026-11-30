@@ -15,18 +15,17 @@ permalink: /
         <a href="{{ '/events/' | relative_url }}" class="ocs__btn fill large">View event calendar</a>
         <a href="{{ '/contact/?topic=tour' | relative_url }}" class="ocs__btn large">Plan a first visit</a>
       </div>
+      <section class="ocs__card" id="gatherings" aria-labelledby="gatherings-heading" data-event-feed="fortnight">
+        <h2 id="gatherings-heading">Upcoming events</h2>
+        <p class="ocs__caption">Next 14 days</p>
+        <p data-event-status role="status">Loading the schedule…</p>
+        <div data-event-items></div>
+        <noscript><a href="{{ '/events/' | relative_url }}">Open the events calendar</a></noscript>
+      </section>
     </div>
     {% assign hero_photo = site.data.uesl_gallery | first %}
     {% include uesl-photo-row.html photo=hero_photo featured=true %}
   </div>
-</section>
-
-<section class="ocs__stack" id="gatherings" aria-labelledby="gatherings-heading" data-event-feed="upcoming">
-    <h2 class="ocs__section-title" id="gatherings-heading">Upcoming gatherings</h2>
-    <p data-event-status role="status">Loading upcoming gatherings…</p>
-    <div class="ocs__grid cols-2" data-event-items></div>
-    {% include uesl-events.html %}
-    <p><a href="{{ '/events/' | relative_url }}">See all events &amp; gatherings</a> · <a href="{{ '/events/?view=archive#event-calendar' | relative_url }}">Explore past game days</a></p>
 </section>
 
 <section class="ocs__stack" id="announcements" aria-labelledby="updates-heading">
