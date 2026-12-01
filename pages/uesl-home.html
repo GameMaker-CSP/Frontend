@@ -4,17 +4,33 @@ title: Home
 description: Inclusive gaming, esports and technology in San Diego and Imperial counties.
 permalink: /
 ---
+<h1 class="ocs__section-title" id="hero-heading">UESL community hub</h1>
 <section id="home" class="ocs__grid cols-2" aria-labelledby="hero-heading" data-photo-gallery>
-  <div class="ocs__infograph-header ocs__stack">
-    <h1 class="ocs__section-title" id="hero-heading">Unified Esports League</h1>
-    <p class="ocs__description">Inclusive gaming and technology for people with intellectual and developmental disabilities.</p>
-    <div class="ocs__links">
-      <a href="{{ '/events/' | relative_url }}" class="ocs__btn fill large">Find an event</a>
-      <a href="{{ '/contact/?topic=tour' | relative_url }}" class="ocs__btn large">Plan a visit</a>
-    </div>
+<div class="ocs__stack">
+  <section class="ocs__card" id="gatherings" aria-labelledby="gatherings-heading" data-event-feed="fortnight">
+    <h2 id="gatherings-heading">Coming up</h2>
+    <p class="ocs__caption">Next 14 days</p>
+    <p data-event-status role="status">Loading the schedule…</p>
+    <div data-event-items></div>
+    <a href="{{ '/events/' | relative_url }}">All events →</a>
+  </section>
+  <section class="ocs__card" id="announcements" aria-labelledby="updates-heading">
+    <h2 id="updates-heading">Community notices</h2>
+    {% assign today = site.time | date: '%Y-%m-%d' %}
+    {% assign notices = site.data.uesl_announcements | where_exp: 'notice', 'notice.ends_on >= today' %}
+    {% for notice in notices limit: 2 %}
+      <p><strong>{{ notice.title | escape }}</strong> · <time datetime="{{ notice.starts_on }}">{{ notice.dates | escape }}</time></p>
+    {% else %}
+      <p>No current notices.</p>
+    {% endfor %}
+    <a href="{{ '/announcements/' | relative_url }}">All notices →</a>
+  </section>
+</div>
+  <div class="ocs__card">
+    {% assign hero_photo = site.data.uesl_gallery | first %}
+    {% include uesl-photo-row.html photo=hero_photo featured=true %}
+    <a href="{{ '/gallery/#san-marcos-arena-opening' | relative_url }}">See the San Marcos opening album →</a>
   </div>
-  {% assign hero_photo = site.data.uesl_gallery | first %}
-  {% include uesl-photo-row.html photo=hero_photo featured=true %}
 </section>
 
 <nav class="ocs__grid cols-3" aria-label="Explore UESL">
@@ -44,26 +60,6 @@ permalink: /
   </a>
 </nav>
 
-<div class="ocs__grid cols-2">
-  <section class="ocs__card" id="gatherings" aria-labelledby="gatherings-heading" data-event-feed="fortnight">
-    <h2 id="gatherings-heading">Coming up</h2>
-    <p class="ocs__caption">Next 14 days</p>
-    <p data-event-status role="status">Loading the schedule…</p>
-    <div data-event-items></div>
-    <a href="{{ '/events/' | relative_url }}">All events →</a>
-  </section>
-  <section class="ocs__card" id="announcements" aria-labelledby="updates-heading">
-    <h2 id="updates-heading">Community notices</h2>
-    {% assign today = site.time | date: '%Y-%m-%d' %}
-    {% assign notices = site.data.uesl_announcements | where_exp: 'notice', 'notice.ends_on >= today' %}
-    {% for notice in notices limit: 2 %}
-      <p><strong>{{ notice.title | escape }}</strong> · <time datetime="{{ notice.starts_on }}">{{ notice.dates | escape }}</time></p>
-    {% else %}
-      <p>No current notices.</p>
-    {% endfor %}
-    <a href="{{ '/announcements/' | relative_url }}">All notices →</a>
-  </section>
-</div>
 {% include uesl-photo-viewer.html %}
 <script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>
 <script type="module" src="{{ '/assets/js/uesl-community/event-lists.mjs' | relative_url }}"></script>
