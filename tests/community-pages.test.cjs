@@ -39,7 +39,9 @@ test('homepage leads with gatherings and links to the community hub', () => {
 test('event and contact empty states do not promise registrations or message delivery', () => {
   const calendar = read('_site/events/index.html');
   assert.match(calendar, /id="uesl-calendar"/);
-  assert.doesNotMatch(calendar, /data-event-feed="upcoming"|data-calendar-view|id="calendar-filters"/);
+  assert.doesNotMatch(calendar, /data-event-feed="upcoming"|data-calendar-view/);
+  assert.match(calendar, /id="calendar-type"/);
+  assert.match(calendar, /id="event-grid"/);
   assert.match(read('_site/index.html'), /data-event-feed="fortnight"/);
   const contact = read('_site/contact/index.html');
   assert.match(contact, /https:\/\/www.unifiedesl.com\/#contact/);

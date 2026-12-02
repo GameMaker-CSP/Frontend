@@ -6,15 +6,42 @@ title: Event calendar
 description: Explore past and upcoming Unified Esports League gatherings.
 permalink: /events/
 ---
-<section id="event-calendar" class="ocs__calendar-v2-page" aria-labelledby="events-heading">
-  <h1 class="ocs__sr-only" id="events-heading">UESL event calendar</h1>
-  <div id="uesl-calendar" class="calendar-stage"></div>
-  <div id="calendar-error" hidden>
-    <p role="status">Live gatherings could not be loaded.</p>
-    <button type="button" class="ocs__btn" id="calendar-retry">Retry</button>
+<section id="event-calendar" class="ocs__stack" aria-labelledby="events-heading">
+  <h1 id="events-heading" class="ocs__section-title">Community events</h1>
+  <div class="ocs__grid sidebar-layout">
+    <aside class="ocs__card" aria-labelledby="event-filter-heading">
+      <h2 id="event-filter-heading">Find events</h2>
+      <div class="ocs__stack">
+        <label class="ocs__field">Event type
+          <select class="ocs__input" id="calendar-type"><option value="">All events</option></select>
+        </label>
+        <label class="ocs__field">Search
+          <input class="ocs__input" type="search" id="calendar-search" placeholder="Event or venue">
+        </label>
+        <label class="ocs__toggle"><input type="checkbox" id="calendar-past" checked> Show past events</label>
+        <label class="ocs__toggle"><input type="checkbox" id="calendar-include-closures" checked> Show closures</label>
+        <a class="ocs__btn" href="{{ '/events/photos/manage/' | relative_url }}">Staff event manager</a>
+      </div>
+    </aside>
+    <div class="ocs__grid-cell ocs__stack">
+      <div id="uesl-calendar" class="calendar-stage"></div>
+      <div id="calendar-error" hidden>
+        <p role="status">Live gatherings could not be loaded.</p>
+        <button type="button" class="ocs__btn" id="calendar-retry">Retry</button>
+      </div>
+    </div>
   </div>
+  <section class="ocs__stack" aria-labelledby="event-results-heading">
+    <div class="ocs__links">
+      <h2 id="event-results-heading">Gatherings</h2>
+      <span class="ocs__caption" id="event-count" role="status"></span>
+    </div>
+    <div id="event-grid" class="ocs__grid cols-3"></div>
+    <div hidden><button class="ocs__btn" id="events-more" type="button">Show more events</button></div>
+  </section>
   <noscript>Turn on JavaScript to view the event calendar.</noscript>
 </section>
 <script type="application/json" id="published-event-reports">{{ site.data.uesl_event_archive | jsonify | replace: '<', '\u003c' }}</script>
 <script type="application/json" id="calendar-closures">{{ site.data.uesl_announcements | where: 'calendar_type', 'closure' | jsonify | replace: '<', '\u003c' }}</script>
+<script type="application/json" id="calendar-gallery">{{ site.data.uesl_gallery | jsonify | replace: '<', '\u003c' }}</script>
 <script type="module" src="{{ '/assets/js/uesl-community/event-calendar.mjs' | relative_url }}"></script>

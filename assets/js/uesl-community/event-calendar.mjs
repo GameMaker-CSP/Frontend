@@ -1,9 +1,12 @@
 import {communityRequest} from './community.mjs';
-import {eventLink} from './event-api.mjs';
+import {eventLink, node, timestamp, photoURL} from './event-api.mjs';
 import {calendarEvent, localDay, monthIsValid, reportEvent} from './calendar-model.mjs';
 
 const data = id => JSON.parse(document.getElementById(id).textContent);
 const reports = data('published-event-reports');
+const gallery = data('calendar-gallery');
+const closures = data('calendar-closures').map(e => ({...reportEvent(e), event_type:'Closure', closure:true}));
+const reportRows = reports.map(reportEvent);
 const query = new URL(location.href).searchParams;
 const dayMs = 86400000;
 const dateKey = date => date.toISOString().slice(0,10);
@@ -51,34 +54,99 @@ async function initialDate() {
   return localDay(Date.now());
 }
 
-const narrow = matchMedia('(max-width: 680px)');
+const narrow = matchMedia('(max-width: 1000px)');
 const views = 'dayGridMonth,dayGridWeek,dayGridDay';
 const toolbar = () => ({left:'prev,next today',center:'title',right:narrow.matches ? '' : views});
-let latestRequest = 0;
+const type = document.getElementById('calendar-type');
+const search = document.getElementById('calendar-search');
+const past = document.getElementById('calendar-past');
+const closed = document.getElementById('calendar-include-closures');
+const cards = document.getElementById('event-grid');
+const count = document.getElementById('event-count');
+const more = document.getElementById('events-more');
+let rows = reportRows;
+let visibleLimit = 6;
+let generation = 0;
+
+function matches(event) {
+  const term = search.value.trim().toLowerCase();
+  return (!type.value || (event.event_type || 'Gathering') === type.value) &&
+    (past.checked || event.endDay >= localDay(Date.now())) &&
+    (!term || [event.title,event.description,event.location].join(' ').toLowerCase().includes(term));
+}
+function url(event) { return event.source || eventLink(event.id); }
+function card(event) {
+  const item = node('article','','ocs__card');
+  const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
+  if (photo) {
+    const image = node('img','','ocs__image-frame ocs__module-image');
+    image.src = photo.image + '?format=500w';
+    image.alt = photo.alt;
+    image.loading = 'lazy';
+    item.append(image);
+  } else if (event.cover_photo_id) {
+    const image = node('img','','ocs__image-frame ocs__module-image');
+    image.src = photoURL('/api/events/' + event.id + '/photos/' + event.cover_photo_id + '/thumb');
+    image.alt = event.title + ' featured photo';
+    image.loading = 'lazy';
+    item.append(image);
+  }
+  const meta = node('div','','ocs__links');
+  meta.append(node('span',event.event_type || 'Gathering','ocs__badge'));
+  if (event.state === 'cancelled') meta.append(node('span','Cancelled','ocs__badge'));
+  else if (event.endDay < localDay(Date.now())) meta.append(node('span','Past event','ocs__caption'));
+  const heading = node('h3',event.title);
+  const date = node('time',event.source ? new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(event.startDay)) : timestamp(event.starts_at_utc,event.timezone));
+  date.dateTime = event.starts_at_utc;
+  const link = node('a',event.source ? 'Event information →' : 'Event details →','ocs__btn');
+  link.href = url(event);
+  const details = node('p','','ocs__caption');
+  details.append(date,' · ',event.location);
+  item.append(meta,heading,details,node('p',event.description,'ocs__description'),link);
+  return item;
+}
+function renderCards() {
+  const today = localDay(Date.now());
+  const visible = rows.filter(matches).sort((a,b) => {
+    const ap = a.endDay < today, bp = b.endDay < today;
+    if (ap !== bp) return Number(ap)-Number(bp);
+    return ap ? b.startDay.localeCompare(a.startDay) : a.startDay.localeCompare(b.startDay);
+  });
+  cards.replaceChildren(...visible.slice(0,visibleLimit).map(card));
+  count.textContent = visible.length ? visible.length + ' events' : 'No matching gatherings.';
+  more.parentElement.hidden = visible.length <= visibleLimit;
+}
+function refresh() {
+  calendar.refetchEvents();
+  renderCards();
+}
+async function load() {
+  const current = ++generation;
+  try {
+    const data = await fetchEvents({});
+    if (current !== generation) return;
+    rows = [...reportRows,...data.map(calendarEvent)];
+    errorBox.hidden = true;
+  } catch {
+    if (current !== generation) return;
+    errorBox.hidden = false;
+  }
+  const selected = type.value;
+  const types = [...new Set(rows.map(e => e.event_type || 'Gathering'))].sort();
+  type.replaceChildren(new Option('All events',''),...types.map(v=>new Option(v,v)));
+  type.value = types.includes(selected) ? selected : '';
+  refresh();
+}
 const calendar = new FullCalendar.Calendar(document.getElementById('uesl-calendar'), {
   initialDate:await initialDate(), initialView:'dayGridMonth', timeZone:'UTC',
   headerToolbar:toolbar(), footerToolbar:narrow.matches ? {left:views} : false,
   height:'auto', dayMaxEvents:true,
   buttonText:{today:'Today',month:'Month',week:'Week',day:'Day'},
   views:{dayGridMonth:{titleFormat:{month:narrow.matches ? 'short' : 'long',year:'numeric'}}},
-  eventSources:[
-    reports.map(e => entry(reportEvent(e),e.source,'priority-p2')),
-    data('calendar-closures').map(e => entry(reportEvent(e),e.source,'fc-event-break')),
-    async range => {
-      const current = ++latestRequest;
-      try {
-        const events = await fetchEvents({
-          from:new Date(range.start.valueOf()-dayMs).toISOString(),
-          until:new Date(range.end.valueOf()+dayMs).toISOString()
-        });
-        if (current === latestRequest) errorBox.hidden = true;
-        return events.map(e => entry(calendarEvent(e),eventLink(e.id),'priority-p1'));
-      } catch (error) {
-        if (current === latestRequest) errorBox.hidden = false;
-        throw error;
-      }
-    }
-  ],
+  events: (_range, success) => success([
+    ...rows.filter(matches).map(e => entry(e,url(e),e.source ? 'priority-p2' : 'priority-p1')),
+    ...closures.filter(e => closed.checked && matches(e)).map(e => entry(e,e.source,'fc-event-break'))
+  ]),
   datesSet() {
     const url = new URL(location.href);
     url.search = new URLSearchParams({view:'calendar',month:dateKey(calendar.getDate()).slice(0,7)});
@@ -89,6 +157,13 @@ narrow.addEventListener('change',() => calendar.batchRendering(() => {
   calendar.setOption('headerToolbar',toolbar());
   calendar.setOption('footerToolbar',narrow.matches ? {left:views} : false);
 }));
-document.getElementById('calendar-retry').onclick = () => calendar.refetchEvents();
-document.addEventListener('uesl-community-updated',() => calendar.refetchEvents());
+for (const field of [type,search,past,closed]) field.addEventListener('input',() => {
+  visibleLimit = 6;
+  refresh();
+});
+more.addEventListener('click',() => { visibleLimit += 6; renderCards(); });
+document.getElementById('calendar-retry').onclick = load;
+document.addEventListener('uesl-community-updated',load);
 calendar.render();
+renderCards();
+load();

@@ -79,6 +79,7 @@
 .ocs__hidden { display: none; }
 .ocs__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 48rem) {
+  .ocs__grid.sidebar-layout { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); align-items: start; }
   .ocs__grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ocs__grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ocs__grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
