@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const root = path.join(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
-const routes = ['index.html', ...['events', 'events/detail', 'events/photos/manage', 'announcements', 'gallery', 'contact', 'locations'].map(route => `${route}/index.html`)];
+const routes = ['index.html', ...['events', 'events/detail', 'announcements', 'gallery', 'contact', 'locations'].map(route => `${route}/index.html`)];
 
 test('community routes render one title, valid section targets, and working local links', () => {
   for (const route of routes) {
@@ -52,7 +52,7 @@ test('event and contact empty states do not promise registrations or message del
 
 test('new community markup uses existing shared styles without inline CSS', () => {
   assert.match(read('_site/assets/css/ocs.css'), /\.ocs__card\s*\{/, 'Use the Gemfile.local build; the old Sass toolchain ships uncompiled @use rules.');
-  for (const name of ['home', 'events', 'event-detail', 'photo-manager', 'announcements', 'gallery', 'contact', 'locations']) {
+  for (const name of ['home', 'events', 'event-detail', 'announcements', 'gallery', 'contact', 'locations']) {
     const source = read(`pages/uesl-${name}.html`);
     assert.doesNotMatch(source, /<style\b|\sstyle=|<link[^>]+\.css/);
     assert.match(source, /ocs__/);
@@ -89,7 +89,8 @@ test('homepage rotation uses the community gallery photos with one featured slid
 
 test('event details include an album and discussion, and staff upload stays hidden until authorized', () => {
   const event = read('_site/events/detail/index.html');
-  const staff = read('_site/events/photos/manage/index.html');
+  const staff = read('_site/events/index.html').match(/<template id="chat-event-template">([\s\S]*?)<\/template>/)[1];
+  assert.match(read('_site/events/photos/manage/index.html'), /url=\/events\/\?chat=event/);
   assert.ok(event.indexOf('id="event-info"') < event.indexOf('id="event-photos"'));
   assert.ok(event.indexOf('id="event-photos"') < event.indexOf('id="discussion"'));
   assert.match(event, /<dialog[^>]+id="photo-viewer"[\s\S]*?<form method="dialog"/);

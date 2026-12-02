@@ -26,5 +26,62 @@
     "event_type": "Tournament",
     "description": "UESL scheduled a Super Smash Bros. championship for finalists from teams across San Diego and Imperial counties.",
     "source": "https://www.unifiedesl.com/theportal/unified-super-smash-championship-sponsors-san-diego"
+  },
+  {
+    "id": "social-club-2026-07-24",
+    "title": "Unified Social Club grand opening",
+    "starts_on": "2026-07-24",
+    "starts_at_utc": "2026-07-24T18:30:00-07:00",
+    "ends_at_utc": "2026-07-24T20:00:00-07:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Mickey Cafagna Community Center, Poway",
+    "event_type": "Affiliate · Unified Social Club",
+    "description": "An opening night with games, music and a lounge for parents.",
+    "source": "https://www.unifiedsocialclub.com/event-details/unified-social-club-9"
+  },
+  {
+    "id": "social-club-magic-2026",
+    "title": "Magic night with New York Dan",
+    "starts_on": "2026-08-28",
+    "location": "Unified Social Club, Poway",
+    "event_type": "Affiliate · Unified Social Club",
+    "description": "New York Dan performed for club members and their families.",
+    "source": "https://www.unifiedsocialclub.com/"
+  },
+  {
+    "id": "social-club-2026-09-11",
+    "title": "Meet the Poway fire crew",
+    "starts_on": "2026-09-11",
+    "starts_at_utc": "2026-09-11T18:30:00-07:00",
+    "ends_at_utc": "2026-09-11T20:00:00-07:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Mickey Cafagna Community Center, Poway",
+    "event_type": "Affiliate · Unified Social Club",
+    "description": "The Poway fire crew joined club night for games, pizza and a look inside a fire truck.",
+    "source": "https://www.unifiedsocialclub.com/event-details/unified-social-club-6"
+  },
+  {
+    "id": "social-club-2026-09-25",
+    "title": "Karaoke with SOS Entertainment",
+    "starts_on": "2026-09-25",
+    "starts_at_utc": "2026-09-25T18:30:00-07:00",
+    "ends_at_utc": "2026-09-25T20:00:00-07:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Mickey Cafagna Community Center, Poway",
+    "event_type": "Affiliate · Unified Social Club",
+    "description": "SOS Entertainment hosted karaoke at Unified Social Club.",
+    "source": "https://www.unifiedsocialclub.com/event-details/unified-social-club-1-2"
+  },
+  {
+    "id": "social-club-2026-12-11",
+    "title": "Unified Social Club holiday party",
+    "starts_on": "2026-12-11",
+    "starts_at_utc": "2026-12-11T18:30:00-08:00",
+    "ends_at_utc": "2026-12-11T20:00:00-08:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Mickey Cafagna Community Center, Poway",
+    "event_type": "Affiliate · Unified Social Club",
+    "description": "Wear a festive sweater for the ugly sweater contest. Admission is free.",
+    "source": "https://www.unifiedsocialclub.com/event-details/unified-social-club-5"
   }
 ]

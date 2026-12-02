@@ -80,10 +80,10 @@
   function stopReading() {
     window.SitePreferences?.stopSpeaking();
     clearInterval(readingPoll);
-    readingButton.querySelector('.tk-label').textContent = 'Read selection';
+    if (readingButton) readingButton.querySelector('.tk-label').textContent = 'Read selection';
     pressed(readingButton, false);
   }
-  readingButton.addEventListener('click', () => {
+  readingButton?.addEventListener('click', () => {
     const preferences = window.SitePreferences;
     if (!preferences) return;
     if (preferences.isSpeaking()) { stopReading(); return; }
@@ -97,18 +97,18 @@
       setTimeout(() => { label.textContent = 'Read selection'; }, 2200);
     }
   });
-  $('toolkit-shortcuts').addEventListener('click', () => { menu.open = false; window.showKeyboardHelp?.(); });
+  $('toolkit-shortcuts')?.addEventListener('click', () => { if (menu) menu.open = false; window.showKeyboardHelp?.(); });
   $('toolkit-revert')?.addEventListener('click', () => {
     settings = {}; save(); applyToggles(); stopReading();
     ruler.hidden = true; pressed($('toolkit-ruler'), false);
     document.documentElement.style.removeProperty('font-size');
   });
 
-  function openCoach() { menu.open = false; if (!coach.open) coach.showModal(); input.focus(); }
+  function openCoach() { if (menu) menu.open = false; if (!coach.open) coach.showModal(); input.focus(); }
   $('open-community-chat').addEventListener('click', openCoach);
-  $('toolkit-chatbot').addEventListener('click', openCoach);
+  $('toolkit-chatbot')?.addEventListener('click', openCoach);
   $('uesl-chat-close').addEventListener('click', () => coach.close());
-  $('toolkit-summarize').addEventListener('click', () => {
+  $('toolkit-summarize')?.addEventListener('click', () => {
     const text = $('main').innerText.replace(/\s+/g, ' ').trim().slice(0, 1800);
     input.value = `Summarize this page in simple terms:\n\n${text}`;
     openCoach(); send.click();
@@ -133,6 +133,7 @@
       finally { send.disabled = false; }
       return;
     }
+    $('chat-event-tools').hidden = true;
     $('community-command').replaceChildren();
     history.push({ role: 'user', content: text });
     const pending = addMessage('Thinking…', 'Coach');
@@ -148,6 +149,14 @@
       pending.remove(); addMessage('Could not connect. Please try again when the service is available.', 'Coach');
     } finally { send.disabled = false; input.focus(); }
   }
+  import('./ocs-event-commands.mjs').then(({attachEventCommands}) => {
+    attachEventCommands(input, $('community-command'), sendQuestion);
+    if (new URLSearchParams(location.search).get('chat') === 'event') {
+      openCoach();
+      input.value = '/event';
+      sendQuestion();
+    }
+  });
   send.addEventListener('click', sendQuestion);
   input.addEventListener('keydown', event => { if (event.key === 'Enter') sendQuestion(); });
 
@@ -160,8 +169,8 @@
   heartbeat();
   const heartbeatTimer = setInterval(heartbeat, 120000);
   window.addEventListener('pagehide', () => { clearInterval(heartbeatTimer); stopReading(); });
-  $('toolkit-friends').addEventListener('click', async () => {
-    menu.open = false; friendList.textContent = 'Loading…'; friends.showModal();
+  $('toolkit-friends')?.addEventListener('click', async () => {
+    if (menu) menu.open = false; friendList.textContent = 'Loading…'; friends.showModal();
     try {
       const response = await api('/api/active-users');
       if (!response.ok) throw new Error('Unavailable');

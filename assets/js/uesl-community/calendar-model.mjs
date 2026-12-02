@@ -42,7 +42,7 @@ export function calendarEvent(event) {
 export function reportEvent(report) {
   // Official recaps often have a confirmed day but no published start time.
   return {...report, startDay: report.starts_on, endDay: report.ends_on || report.starts_on,
-    starts_at_utc: report.starts_on, state: 'published'};
+    starts_at_utc: report.starts_at_utc || report.starts_on, state: 'published'};
 }
 
 export function inPeriod(event, start, end = start) {
@@ -59,4 +59,13 @@ export function archiveGroups(events, names) {
     groups.get(key).events.push(event);
   }
   return [...groups.values()];
+}
+
+export function nextGatherings(live, limit) {
+  const reports = JSON.parse(document.getElementById('published-event-reports').textContent);
+  const now = Date.now();
+  const end = now + 14 * 86400000;
+  return [...reports.filter(row => row.ends_at_utc), ...live.filter(row => row.state === 'published')]
+    .filter(row => Date.parse(row.ends_at_utc) > now && Date.parse(row.starts_at_utc) < end)
+    .sort((a, b) => Date.parse(a.starts_at_utc) - Date.parse(b.starts_at_utc)).slice(0, limit);
 }

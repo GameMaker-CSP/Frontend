@@ -1,5 +1,7 @@
+import {nextGatherings} from './calendar-model.mjs';
 import {refreshEvents} from './events.mjs';
-import {pythonURI, fetchOptions} from '../api/config.js';
+import {parseSlashInput} from './ocs-event-commands.mjs';
+import {baseurl, pythonURI, fetchOptions} from '../api/config.js';
 
 const base = pythonURI + '/api/community';
 async function request(path, method = 'GET', body) {
@@ -50,63 +52,32 @@ export async function refreshCommunity(root = document) {
         }
     }));
 }
-function field(form, name, label, type='text') {
-    const wrap = node('label',label,'ocs__field');
-    const el = node(type === 'select' ? 'select' : 'input','','ocs__input');
-    if (type !== 'select') el.type = type;
-    el.name = name; el.required = true;
-    wrap.append(el); form.append(wrap); return el;
-}
-async function isStaff() {
-    const response = await fetch(pythonURI + '/api/id', {...fetchOptions,cache:'no-store',signal:AbortSignal.timeout(12000)});
-    return response.ok && ['Admin','Teacher'].includes((await response.json()).role);
-}
 export async function command(text, slot) {
+    const parsed = parseSlashInput(text);
+    const tools = document.getElementById('chat-event-tools');
     slot.replaceChildren();
-    if (!['/event','/photo'].includes(text.trim().toLowerCase())) {
-        slot.append(node('p','Use /event for gatherings or /photo to upload an event photo.'));
+    tools.hidden = true;
+    if (!parsed) {
+        slot.append(node('p','Use /event for gatherings or /photo for event albums.'));
         return;
     }
-    const eventMode = text.trim().toLowerCase() === '/event';
-    const staff = await isStaff();
-    if (eventMode) {
-        const events = (await upcoming()).filter(e => e.state === 'published').slice(0,2);
-        slot.append(...(events.length ? events.map(eventCard) : [node('p','No upcoming gatherings have been published.')]));
+    if (!tools.hasChildNodes()) {
+        tools.append(document.getElementById('chat-event-template').content.cloneNode(true));
     }
-    if (!staff) {
-        if (!eventMode) slot.append(node('p','Sign in with a staff account to upload event photos.'));
-        return;
+    tools.hidden = false;
+    if (parsed.command.name === 'event') {
+        let live = [];
+        try { live = await upcoming(); }
+        catch { slot.append(node('p','Live event updates are temporarily unavailable.')); }
+        const entries = nextGatherings(live, 2);
+        slot.append(...entries.map(eventCard));
+        if (!entries.length) slot.append(node('p','No gatherings listed for the next 14 days.'));
     }
-    const details = node('details'), form = node('form','','ocs__stack');
-    details.open = !eventMode; details.append(node('summary',eventMode?'Publish an event':'Add an event photo'),form);
-    slot.append(details);
-    let submit;
-    if (eventMode) {
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        for (const [key,label] of [['title','Event name'],['description','Description'],['location','Venue'],['event_type','Event type']]) field(form,key,label);
-        field(form,'start','Starts ('+zone+')','datetime-local'); field(form,'end','Ends ('+zone+')','datetime-local');
-        submit = async () => {
-            const {start,end,...data} = Object.fromEntries(new FormData(form));
-            return request('/events','POST',{...data,timezone:zone,state:'published',starts_at_utc:new Date(start).toISOString(),ends_at_utc:new Date(end).toISOString()});
-        };
-    } else {
-        const select = field(form,'event_id','Event','select');
-        let page = 1, batch;
-        do {
-            batch = await request('/staff/events?page='+page++);
-            for (const e of batch) select.add(new Option(e.title+' · '+when(e),e.id));
-        } while (batch.length === 50);
-        if (!select.length) { form.replaceChildren(node('p','Create an event with /event first.')); return; }
-        field(form,'image','Photo (up to 5 MB)','file').accept='image/jpeg,image/png,image/webp';
-        field(form,'caption','Event or venue for the public caption'); field(form,'alt','Image description'); field(form,'credit','Photo credit');
-        field(form,'permission','I have permission to publish this photo','checkbox').value='yes';
-        submit = () => request('/events/'+select.value+'/photos','POST',new FormData(form));
+    const {openEventTools} = await import('./photo-manager.mjs');
+    await openEventTools(parsed.rest, parsed.command.name);
+    if (parsed.command.name === 'event') {
+        const calendar = node('a', 'View all gatherings →');
+        calendar.href = baseurl + '/events/';
+        slot.append(calendar);
     }
-    const btn = node('button',eventMode?'Publish event':'Upload photo','ocs__btn accent fill');
-    const status = node('p'); status.setAttribute('role','status'); form.append(btn,status);
-    form.onsubmit = async event => {
-        event.preventDefault(); if (btn.disabled) return; btn.disabled=true;
-        try { await submit(); form.replaceChildren(node('p',eventMode?'Event published.':'Photo saved to the event.')); document.dispatchEvent(new Event("uesl-community-updated")); }
-        catch (error) { status.textContent=error.message; btn.disabled=false; }
-    };
 }

@@ -20,7 +20,6 @@ permalink: /events/
         </label>
         <label class="ocs__toggle"><input type="checkbox" id="calendar-past" checked> Show past events</label>
         <label class="ocs__toggle"><input type="checkbox" id="calendar-include-closures" checked> Show closures</label>
-        <a class="ocs__btn" href="{{ '/events/photos/manage/' | relative_url }}">Staff event manager</a>
       </div>
     </aside>
     <div class="ocs__grid-cell ocs__stack">
@@ -41,7 +40,6 @@ permalink: /events/
   </section>
   <noscript>Turn on JavaScript to view the event calendar.</noscript>
 </section>
-<script type="application/json" id="published-event-reports">{{ site.data.uesl_event_archive | jsonify | replace: '<', '\u003c' }}</script>
 <script type="application/json" id="calendar-closures">{{ site.data.uesl_announcements | where: 'calendar_type', 'closure' | jsonify | replace: '<', '\u003c' }}</script>
 <script type="application/json" id="calendar-gallery">{{ site.data.uesl_gallery | jsonify | replace: '<', '\u003c' }}</script>
 <script type="module" src="{{ '/assets/js/uesl-community/event-calendar.mjs' | relative_url }}"></script>

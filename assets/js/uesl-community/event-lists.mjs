@@ -1,3 +1,4 @@
+import {nextGatherings} from './calendar-model.mjs';
 import { button, eventLink, node, request, timestamp } from './event-api.mjs';
 import { refreshCommunity } from './community.mjs';
 import { refreshEvents } from './events.mjs';
@@ -19,32 +20,39 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
   section.append(more);
   const path = feed === 'albums' ? 'albums=true&' : upcoming ? 'upcoming=true&' : '';
 
+  function renderAgenda(live = []) {
+    const entries = nextGatherings(live, limit);
+    list.replaceChildren();
+    for (const event of entries) {
+      const row = node('article');
+      const link = node('a', event.title);
+      link.href = event.source || eventLink(event.id);
+      const when = node('time', timestamp(event.starts_at_utc, event.timezone));
+      when.dateTime = event.starts_at_utc;
+      const meta = node('p', '', 'ocs__caption');
+      meta.append(when, ' · ', event.location);
+      row.append(link, meta);
+      list.append(row);
+    }
+    status.textContent = entries.length ? '' : 'No gatherings are scheduled in the next 14 days.';
+  }
+
   async function load(reset = false) {
     const run = ++generation;
     if (reset) { list.replaceChildren(); offset = 0; }
-    status.textContent = 'Loading…';
+    if (agenda) renderAgenda();
+    else status.textContent = 'Loading…';
     more.disabled = true;
     try {
       const events = await request(`?${path}limit=${limit}&offset=${offset}`);
       if (run !== generation) return;
       fallback?.replaceChildren();
-      const now = Date.now();
-      const end = now + 14 * 24 * 60 * 60 * 1000;
-      const shown = agenda ? events.filter(event => event.state === 'published' &&
-        Date.parse(event.ends_at_utc) >= now && Date.parse(event.starts_at_utc) < end) : events;
-      for (const event of shown) {
-        if (agenda) {
-          const row = node('article');
-          const title = node('a', event.title);
-          title.href = eventLink(event.id);
-          const when = node('time', timestamp(event.starts_at_utc,event.timezone));
-          when.dateTime = event.starts_at_utc;
-          const meta = node('p','','ocs__caption');
-          meta.append(when, ' · ', event.location);
-          row.append(title,meta);
-          list.append(row);
-          continue;
-        }
+      if (agenda) {
+        renderAgenda(events);
+        more.hidden = true;
+        return;
+      }
+      for (const event of events) {
         const card = node('article', '', 'ocs__card ocs__stack');
         const title = node('h3', event.title);
         const date = node('time', timestamp(event.starts_at_utc, event.timezone));
@@ -67,7 +75,6 @@ for (const section of document.querySelectorAll('[data-event-feed]')) {
       const item = feed === 'albums' ? 'album' : 'event';
       status.textContent = offset ? `${offset} ${item}${offset === 1 ? '' : 's'} shown.` :
         feed === 'albums' ? 'No event albums have been published yet.' : dates ? '' : 'No confirmed events are listed yet.';
-      if (agenda) status.textContent = shown.length ? '' : 'No gatherings are scheduled in the next 14 days.';
       if (dates) {
         dates.dataset.liveCount = String(offset);
         refreshEvents(dates);

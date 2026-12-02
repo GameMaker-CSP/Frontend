@@ -44,7 +44,7 @@ async function initialDate() {
     const series = query.get('series');
     const params = {until:cutoff.toISOString()};
     if (series) params.series_id = series;
-    const editions = series ? [] : reports.map(e => e.starts_on);
+    const editions = series ? [] : reports.map(e => e.starts_on).filter(day => day <= localDay(cutoff));
     try {
       const previous = await fetchEvents(params);
       editions.push(...previous.filter(e => Date.parse(e.ends_at_utc) <= cutoff).map(e => calendarEvent(e).startDay));
@@ -96,7 +96,7 @@ function card(event) {
   if (event.state === 'cancelled') meta.append(node('span','Cancelled','ocs__badge'));
   else if (event.endDay < localDay(Date.now())) meta.append(node('span','Past event','ocs__caption'));
   const heading = node('h3',event.title);
-  const date = node('time',event.source ? new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(event.startDay)) : timestamp(event.starts_at_utc,event.timezone));
+  const date = node('time',event.source && !event.timezone ? new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(event.startDay)) : timestamp(event.starts_at_utc,event.timezone));
   date.dateTime = event.starts_at_utc;
   const link = node('a',event.source ? 'Event information →' : 'Event details →','ocs__btn');
   link.href = url(event);
@@ -149,7 +149,9 @@ const calendar = new FullCalendar.Calendar(document.getElementById('uesl-calenda
   ]),
   datesSet() {
     const url = new URL(location.href);
-    url.search = new URLSearchParams({view:'calendar',month:dateKey(calendar.getDate()).slice(0,7)});
+    url.searchParams.set('view', 'calendar');
+    url.searchParams.set('month', dateKey(calendar.getDate()).slice(0,7));
+    for (const key of ['day','series','before']) url.searchParams.delete(key);
     history.replaceState(history.state,'',url);
   }
 });

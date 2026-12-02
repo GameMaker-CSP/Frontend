@@ -20,7 +20,7 @@ let rosterGeneration = 0;
 let album = null;
 let busy = false;
 let generation = 0;
-mountPhotoViewer(gallery, $('photo-viewer'));
+mountPhotoViewer(gallery, $('chat-photo-viewer'));
 
 function setBusy(value) {
   busy = value;
@@ -278,6 +278,7 @@ async function changeState(state) {
     await communityRequest('/events/' + id, 'PATCH', { state });
     status.textContent = publish ? 'Event published.' : 'Event cancelled.';
     await initialise(id);
+    document.dispatchEvent(new Event('uesl-community-updated'));
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -330,6 +331,7 @@ createForm.addEventListener('submit', async event => {
     const result = await communityRequest(id ? '/events/' + id : '/events', id ? 'PATCH' : 'POST', data);
     status.textContent = id ? 'Event details saved.' : 'Draft saved. Review the details before publishing.';
     await initialise(result.id);
+    document.dispatchEvent(new Event('uesl-community-updated'));
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -359,6 +361,7 @@ uploadForm.addEventListener('submit', async event => {
     });
     uploadForm.reset();
     uploadStatus.textContent = 'Photo saved.';
+    document.dispatchEvent(new Event('uesl-community-updated'));
     await loadAlbum();
   } catch (error) {
     uploadStatus.textContent = error.message;
@@ -368,4 +371,16 @@ uploadForm.addEventListener('submit', async event => {
   }
 });
 
-initialise(new URLSearchParams(location.search).get('event'));
+export async function openEventTools(title, mode) {
+  $('manager').hidden = true;
+  await initialise();
+  if ($('manager').hidden) return;
+  if (mode === 'photo') {
+    $('editor').open = false;
+    access.textContent = 'Choose an event to update its album.';
+    select.focus();
+  } else {
+    fields.title.value = title;
+    fields.title.focus();
+  }
+}
