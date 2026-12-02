@@ -32,8 +32,8 @@ Sources checked November 12, 2026:
 - [UESL locations](https://www.unifiedesl.com/locations): seven listed addresses;
   link to the original directory for live hours and enrollment availability.
 
-Photos remain hosted by UESL’s Squarespace CDN, with visible attribution and
-descriptive alt text. No participant names or unverified event dates are added.
+Community photos remain hosted by UESL’s Squarespace CDN. Their descriptions
+appear in captions and alt text. No participant names or unverified event dates are added.
 Remote photos and PDF guides require an internet connection.
 
 Staff can publish confirmed gatherings using **Chat → /event** or the photo manager.
@@ -101,7 +101,7 @@ The Events page uses the OCS student calendar’s FullCalendar 5.11.0 month, wee
 
 ### Shared event and photo components
 
-Pass a verified event to `uesl-event-card.html` as `event`, plus the current ISO calendar date as `today`. The input supplies title, starts_at, ends_on, when, location, description and the registration URL. The list owns ordering and empty states. Pass a credited photo to `uesl-photo-row.html` as `photo`, with `title`, `context` (the event or venue), `collection`, `alt`, `image`, `width`, `height` and `source`. Live album cards and the manager use `photoFigure` from `photo-gallery.mjs`: pass the API record with `caption`, `alt`, `credit`, `thumbnail`, `image`, `width` and `height`. The album index uses `photoPreview` for the selected cover. The image, caption and credit stay together if the thumbnail fails. On narrow screens the OCS grid collapses to a single column. On the detail page a keyboard user can open the viewer with Enter, close it with Escape or its Close button, and return to the opening link.
+Pass a verified event to `uesl-event-card.html` as `event`, plus the current ISO calendar date as `today`. The input supplies title, starts_at, ends_on, when, location, description and the registration URL. The list owns ordering and empty states. Pass a photo to `uesl-photo-row.html` as `photo`, with `title`, `collection`, `alt`, `image`, `width` and `height`. Use optional `context` for a date or other caption detail. Keep the venue and original URL in `location` and `source` for reference. Live album cards and the manager use `photoFigure` from `photo-gallery.mjs`: pass the API record with `caption`, `alt`, `credit`, `thumbnail`, `image`, `width` and `height`. The album index uses `photoPreview` for the selected cover. The image, caption and credit stay together if the thumbnail fails. On narrow screens the OCS grid collapses to a single column. On the detail page a keyboard user can open the viewer with Enter, close it with Escape or its Close button, and return to the opening link.
 
 ## Event photo and discussion review (#82, #83, #84)
 
@@ -123,7 +123,7 @@ access denial, a failed discussion read, and a failed post that kept its draft.
    Enter to enlarge it, and press Escape to close it and return to the link.
 3. Verify that a regular member cannot manage photos. On the public event
    page, post and reply as a member, edit or remove your own text, then verify
-   staff can remove someone else’s post but cannot edit it. The curated community photos link to their official UESL sources.
+   staff can remove someone else’s post but cannot edit it.
 
 Checks:
 

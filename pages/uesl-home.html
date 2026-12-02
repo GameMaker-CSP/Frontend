@@ -2,6 +2,7 @@
 layout: uesl
 title: Home
 description: Inclusive gaming, esports and technology in San Diego and Imperial counties.
+photo_gallery: true
 permalink: /
 ---
 <h1 class="ocs__section-title" id="hero-heading">UESL community hub</h1>
@@ -26,11 +27,18 @@ permalink: /
     <a href="{{ '/announcements/' | relative_url }}">All notices →</a>
   </section>
 </div>
-  <div class="ocs__card">
+  <section class="ocs__card ocs__stack" aria-label="Featured community photos" aria-roledescription="carousel" data-photo-carousel>
     {% assign hero_photo = site.data.uesl_gallery | first %}
-    {% include uesl-photo-row.html photo=hero_photo featured=true %}
-    <a href="{{ '/gallery/#san-marcos-arena-opening' | relative_url }}">See the San Marcos opening album →</a>
-  </div>
+    <div data-photo-slide>
+      {% include uesl-photo-row.html photo=hero_photo featured=true priority=true %}
+    </div>
+    <template data-photo-slides>
+      {% for photo in site.data.uesl_gallery offset: 1 %}
+        {% include uesl-photo-row.html photo=photo featured=true %}
+      {% endfor %}
+    </template>
+    <a href="{{ '/gallery/' | relative_url }}">View full gallery →</a>
+  </section>
 </section>
 
 <nav class="ocs__grid cols-3" aria-label="Explore UESL">

@@ -57,21 +57,32 @@ test('new community markup uses existing shared styles without inline CSS', () =
   }
 });
 
-test('community collections keep each image with its own caption and do not repeat the gallery on home', () => {
+test('homepage rotation uses the community gallery photos with one featured slide and matching captions', () => {
   const gallery = read('_site/gallery/index.html');
   const home = read('_site/index.html');
   const photos = JSON.parse(read('_data/uesl_gallery.json'));
-  for (const photo of photos) {
+  const carousel = home.match(/<section\b[^>]*data-photo-carousel[^>]*>[\s\S]*?<\/section>/)[0];
+  const template = carousel.match(/<template data-photo-slides>([\s\S]*?)<\/template>/);
+  const slides = [...carousel.matchAll(/<figure[\s\S]*?<\/figure>/g)].map(([figure]) => figure);
+  assert.match(carousel, /href="\/gallery\/"/);
+  assert.doesNotMatch(carousel, /<button\b/);
+  assert.equal(slides.length, photos.length);
+  assert.equal((carousel.replace(template[0], '').match(/data-photo-open/g) || []).length, 1);
+  assert.equal((template[1].match(/data-photo-open/g) || []).length, photos.length - 1);
+  for (const [index, photo] of photos.entries()) {
     const collection = gallery.match(new RegExp(`<section[^>]+id="${photo.collection.toLowerCase().replaceAll(' ', '-')}"[\\s\\S]*?</section>`))[0];
     const figure = [...collection.matchAll(/<figure[\s\S]*?<\/figure>/g)].find(([content]) => content.includes(photo.image))[0];
-    assert.ok(figure.includes(photo.alt) && figure.includes(photo.title));
-    assert.match(figure, /<figcaption[\s\S]*?Photo source: Unified Esports League/);
-    assert.match(figure, /srcset=/);
-    assert.match(figure, /data-photo-failed hidden/);
+    for (const markup of [figure, slides[index]]) {
+      assert.ok(markup.includes(photo.image));
+      assert.ok(markup.includes(`<strong>${photo.title}</strong>`));
+      assert.ok(markup.includes(`<p data-photo-description>${photo.alt}</p>`));
+      assert.ok(!markup.includes(photo.source));
+      if (photo.location) assert.ok(!markup.includes(photo.location));
+      if (photo.context) assert.ok(markup.includes(photo.context));
+      assert.match(markup, /srcset=/);
+      assert.match(markup, /data-photo-failed hidden/);
+    }
   }
-  assert.equal((home.match(/data-photo-open/g) || []).length, 1);
-  assert.match(gallery, /TERI Campus of Life/);
-  assert.match(gallery, /18 Threads/);
 });
 
 test('event details include an album and discussion, and staff upload stays hidden until authorized', () => {
@@ -88,7 +99,7 @@ test('event details include an album and discussion, and staff upload stays hidd
   assert.match(staff, /<progress[^>]+id="upload-progress"/);
 });
 
-test('announcements and gallery retain source attribution and complete records', () => {
+test('announcements, gallery, and events retain complete data records', () => {
   for (const notice of JSON.parse(read('_data/uesl_announcements.json'))) {
     assert.ok(notice.starts_on <= notice.ends_on);
     assert.match(notice.verified_on, /^\d{4}-\d{2}-\d{2}$/);
@@ -97,11 +108,8 @@ test('announcements and gallery retain source attribution and complete records',
   }
   for (const photo of JSON.parse(read('_data/uesl_gallery.json'))) {
     assert.equal(new URL(photo.image).hostname, 'images.squarespace-cdn.com');
+    assert.equal(new URL(photo.source).hostname, 'www.unifiedesl.com');
     assert.ok(photo.alt.length > 20 && photo.width > 0 && photo.height > 0);
-    const gallery = read('_site/gallery/index.html');
-    assert.ok(gallery.includes(photo.image));
-    assert.ok(photo.context && gallery.includes(photo.context));
-    assert.ok(!gallery.includes('<p>' + photo.alt + '</p>'));
   }
   for (const event of JSON.parse(read('_data/uesl_events.json'))) {
     for (const field of ['title', 'starts_at', 'ends_on', 'when', 'location', 'description', 'url']) assert.ok(event[field], `Missing ${field}`);

@@ -67,7 +67,8 @@ export function mountPhotoViewer(root, dialog) {
     enlarged.alt = thumb.alt;
     enlarged.src = link.href;
     const figure = link.closest('figure');
-    caption.textContent = [...figure.querySelectorAll('figcaption strong, [data-photo-context]')].map(el => el.textContent).join(' · ');
+    caption.textContent = [...figure.querySelectorAll('figcaption strong, [data-photo-context], [data-photo-description]')]
+      .map(el => el.textContent).join(' · ');
     dialog.showModal();
   });
   enlarged.addEventListener('error', () => { enlarged.hidden = true; message.hidden = false; });

@@ -6,7 +6,7 @@
     "height": 500,
     "id": "san-marcos-opening-3",
     "title": "San Marcos arena grand opening",
-    "context": "TERI Campus of Life · San Marcos, California",
+    "location": "TERI Campus of Life · San Marcos, California",
     "alt": "A seated player holds a controller as people gather beside the monitor.",
     "collection": "San Marcos arena opening"
   },
@@ -17,7 +17,8 @@
     "height": 1000,
     "id": "sdfc-2024-6",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
     "alt": "Two seated speakers hold microphones beside a large screen.",
     "collection": "San Diego FC tournament"
   },
@@ -28,7 +29,7 @@
     "height": 500,
     "id": "san-marcos-opening-1",
     "title": "San Marcos arena grand opening",
-    "context": "TERI Campus of Life · San Marcos, California",
+    "location": "TERI Campus of Life · San Marcos, California",
     "alt": "A welcome sign stands along the walkway outside the campus buildings.",
     "collection": "San Marcos arena opening"
   },
@@ -39,7 +40,7 @@
     "height": 500,
     "id": "san-marcos-opening-2",
     "title": "San Marcos arena grand opening",
-    "context": "TERI Campus of Life · San Marcos, California",
+    "location": "TERI Campus of Life · San Marcos, California",
     "alt": "Players sit at neighboring computers with game controllers.",
     "collection": "San Marcos arena opening"
   },
@@ -50,7 +51,7 @@
     "height": 500,
     "id": "san-marcos-opening-4",
     "title": "San Marcos arena grand opening",
-    "context": "TERI Campus of Life · San Marcos, California",
+    "location": "TERI Campus of Life · San Marcos, California",
     "alt": "Three attendees lean toward the camera beside the gaming chairs.",
     "collection": "San Marcos arena opening"
   },
@@ -61,7 +62,7 @@
     "height": 500,
     "id": "san-marcos-opening-5",
     "title": "San Marcos arena grand opening",
-    "context": "TERI Campus of Life · San Marcos, California",
+    "location": "TERI Campus of Life · San Marcos, California",
     "alt": "Guests talk near the windows in the reception room.",
     "collection": "San Marcos arena opening"
   },
@@ -72,7 +73,7 @@
     "height": 500,
     "id": "san-marcos-opening-6",
     "title": "San Marcos arena grand opening",
-    "context": "TERI Campus of Life · San Marcos, California",
+    "location": "TERI Campus of Life · San Marcos, California",
     "alt": "Visitors gather around tables in a sunlit room.",
     "collection": "San Marcos arena opening"
   },
@@ -83,7 +84,8 @@
     "height": 1000,
     "id": "sdfc-2024-1",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
     "alt": "A freestanding tournament sign marks the storefront entrance.",
     "collection": "San Diego FC tournament"
   },
@@ -94,7 +96,8 @@
     "height": 1000,
     "id": "sdfc-2024-2",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
     "alt": "People line up inside the venue beneath rows of ceiling lights.",
     "collection": "San Diego FC tournament"
   },
@@ -105,7 +108,8 @@
     "height": 1000,
     "id": "sdfc-2024-3",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
     "alt": "Attendees talk in a group near the tournament floor.",
     "collection": "San Diego FC tournament"
   },
@@ -116,7 +120,8 @@
     "height": 1000,
     "id": "sdfc-2024-4",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
     "alt": "Two people in team shirts face the gaming area.",
     "collection": "San Diego FC tournament"
   },
@@ -127,7 +132,8 @@
     "height": 1000,
     "id": "sdfc-2024-5",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
     "alt": "A coach watches a wall-mounted tournament screen.",
     "collection": "San Diego FC tournament"
   },
@@ -138,8 +144,9 @@
     "height": 1333,
     "id": "sdfc-2024-7",
     "title": "UESL × San Diego FC tournament",
-    "context": "18 Threads · Mission Valley, San Diego · October 19, 2024",
-    "alt": "A speaker faces the audience with a microphone in hand.",
+    "location": "18 Threads · Mission Valley, San Diego",
+    "context": "October 19, 2024",
+    "alt": "Attendees chat and laugh beside a clothing display at the tournament venue.",
     "collection": "San Diego FC tournament"
   },
   {
@@ -161,7 +168,7 @@
     "width": 750,
     "height": 522,
     "source": "https://www.unifiedesl.com/",
-    "context": "San Marcos, California",
+    "location": "San Marcos, California",
     "collection": "Community programs"
   }
 ]

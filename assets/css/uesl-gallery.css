@@ -1,0 +1,48 @@
+.uesl-photo-caption {
+  display: grid;
+  gap: .4rem;
+}
+
+.uesl-photo-caption p,
+[data-photo-carousel] figure {
+  margin: 0;
+}
+
+[data-photo-slide] {
+  display: grid;
+}
+
+[data-photo-slide] > figure {
+  grid-area: 1 / 1;
+  align-content: start;
+}
+
+[data-photo-slide] > figure:not([inert]) {
+  z-index: 1;
+}
+
+[data-photo-slide] > figure[inert] :is(figcaption, [data-photo-failed]) {
+  visibility: hidden;
+}
+
+[data-photo-slide] > figure[inert] .ocs__image-frame {
+  opacity: 0;
+}
+
+[data-photo-carousel] .ocs__image-frame {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: var(--panel-mid);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-photo-slide] .ocs__image-frame {
+    transition: opacity 320ms ease-in-out;
+  }
+
+  [data-photo-slide] > figure[inert] .ocs__image-frame {
+    /* Hold the previous photo underneath while the next one fades in. */
+    transition: opacity 0s 320ms;
+  }
+}
