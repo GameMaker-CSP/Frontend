@@ -6,7 +6,6 @@
   <title>{{ page.title | default: "Home" | escape }} — Unified Esports League</title>
   <meta name="description" content="{{ page.description | default: "Connect with the UESL community through events, games, and shared experiences." | escape }}">
   {% include ocs-styles.html %}
-  {% if page.photo_gallery %}<link rel="stylesheet" href="{{ '/assets/css/uesl-gallery.css' | relative_url }}">{% endif %}
   {% if page.ocs_calendar %}
   <link rel="stylesheet" href="{{ '/assets/vendor/fullcalendar-5.11.0/main.min.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/ocs-calendar.css' | relative_url }}">
