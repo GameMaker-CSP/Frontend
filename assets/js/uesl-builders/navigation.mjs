@@ -1,3 +1,4 @@
+// Supported builder names also control URL state and tab selection.
 export const builderKinds = Object.freeze(['workbench', 'open-world', 'racing']);
 
 export function selectedBuilder(search) {
