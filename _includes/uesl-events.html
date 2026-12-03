@@ -1,3 +1,4 @@
+<!-- Sort event records by date before rendering. -->
 {% assign events = site.data.uesl_events | sort: 'starts_at' %}
 {% assign today = site.time | date: '%Y-%m-%d' %}
 {% assign event_count = 0 %}
