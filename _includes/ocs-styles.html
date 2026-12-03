@@ -1,2 +1,6 @@
 {% comment %}One explicit core asset, independent of the selected Jekyll theme.{% endcomment %}
-<link id="ocs-system-styles" rel="stylesheet" href="{{ '/assets/css/ocs.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% if include.color_grid %}
+  {% comment %}The upstream bundle belongs inside the grid's shadow root, where its resets cannot affect the page.{% endcomment %}
+  <link rel="stylesheet" href="https://pages.opencodingsociety.com/assets/css/style.css" referrerpolicy="no-referrer" media="(prefers-reduced-motion: no-preference)">
+{% endif %}
+<link{% unless include.color_grid %} id="ocs-system-styles"{% endunless %} rel="stylesheet" href="{{ '/assets/css/ocs.css' | relative_url }}?v={{ site.time | date: '%s' }}">
