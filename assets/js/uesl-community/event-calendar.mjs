@@ -12,6 +12,7 @@ const dayMs = 86400000;
 const dateKey = date => date.toISOString().slice(0,10);
 const errorBox = document.getElementById('calendar-error');
 
+// The calendar receives published reports, closures, and live event records.
 // OCS uses day-grid views. Keep each gathering on its venue's local dates.
 function entry(event, url, className) {
   return {

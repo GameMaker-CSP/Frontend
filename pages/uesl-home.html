@@ -40,32 +40,42 @@ permalink: /
   </section>
 </section>
 
-<nav class="ocs__grid cols-3" aria-label="Explore UESL">
-  <a class="ocs__card ocs__stack" href="{{ '/events/' | relative_url }}">
+{% capture explore_links %}
+<nav class="ocs__grid cols-3 ocs__grid--color" aria-label="Explore UESL">
+  <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/events/' | relative_url }}">
     <strong>Events →</strong>
-    <span class="ocs__description">Calendar and gatherings</span>
+    <small>Calendar and gatherings</small>
   </a>
-  <a class="ocs__card ocs__stack" href="{{ '/gallery/' | relative_url }}">
+  <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/gallery/' | relative_url }}">
     <strong>Gallery →</strong>
-    <span class="ocs__description">Photos from our community</span>
+    <small>Photos from our community</small>
   </a>
-  <a class="ocs__card ocs__stack" href="{{ '/play/' | relative_url }}">
+  <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/play/' | relative_url }}">
     <strong>Game Maker →</strong>
-    <span class="ocs__description">Build and play your own games</span>
+    <small>Build and play your own games</small>
   </a>
-  <a class="ocs__card ocs__stack" href="{{ '/locations/' | relative_url }}">
+  <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/locations/' | relative_url }}">
     <strong>Locations →</strong>
-    <span class="ocs__description">Find a gaming center near you</span>
+    <small>Find a gaming center near you</small>
   </a>
-  <a class="ocs__card ocs__stack" href="{{ '/announcements/' | relative_url }}">
+  <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/announcements/' | relative_url }}">
     <strong>Announcements →</strong>
-    <span class="ocs__description">News and operating hours</span>
+    <small>News and operating hours</small>
   </a>
-  <a class="ocs__card ocs__stack" href="{{ '/contact/' | relative_url }}">
+  <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/contact/' | relative_url }}">
     <strong>Contact →</strong>
-    <span class="ocs__description">Enrollment, tours and questions</span>
+    <small>Enrollment, tours and questions</small>
   </a>
 </nav>
+{% endcapture %}
+<div>
+  <template shadowrootmode="open">
+    {% include ocs-styles.html color_grid=true %}
+    {{ explore_links }}
+  </template>
+  {% comment %}Fallback for browsers without declarative shadow roots.{% endcomment %}
+  {{ explore_links }}
+</div>
 
 {% include uesl-photo-viewer.html %}
 <script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>
