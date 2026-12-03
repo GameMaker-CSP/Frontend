@@ -8,7 +8,11 @@ permalink: /events/
 ---
 <section id="event-calendar" class="ocs__stack" aria-labelledby="events-heading">
   <h1 id="events-heading" class="ocs__section-title">Community events</h1>
-  <div class="ocs__grid sidebar-layout">
+  <div class="ocs__links" role="group" aria-label="Event view">
+    <button type="button" class="ocs__btn accent" id="view-events" data-event-view="events" aria-pressed="true">Event View</button>
+    <button type="button" class="ocs__btn" id="view-calendar" data-event-view="calendar" aria-pressed="false">Calendar View</button>
+  </div>
+  <div id="calendar-view" class="ocs__grid sidebar-layout ocs__hidden" hidden>
     <aside class="ocs__card" aria-labelledby="event-filter-heading">
       <h2 id="event-filter-heading">Find events</h2>
       <div class="ocs__stack">
@@ -30,7 +34,7 @@ permalink: /events/
       </div>
     </div>
   </div>
-  <section class="ocs__stack" aria-labelledby="event-results-heading">
+  <section id="events-view" class="ocs__stack" aria-labelledby="event-results-heading">
     <div class="ocs__links">
       <h2 id="event-results-heading">Gatherings</h2>
       <span class="ocs__caption" id="event-count" role="status"></span>

@@ -67,6 +67,7 @@ const more = document.getElementById('events-more');
 let rows = reportRows;
 let visibleLimit = 6;
 let generation = 0;
+let activeView = query.get('view') === 'calendar' ? 'calendar' : 'events';
 
 function matches(event) {
   const term = search.value.trim().toLowerCase();
@@ -148,6 +149,7 @@ const calendar = new FullCalendar.Calendar(document.getElementById('uesl-calenda
     ...closures.filter(e => closed.checked && matches(e)).map(e => entry(e,e.source,'fc-event-break'))
   ]),
   datesSet() {
+    if (activeView !== 'calendar') return;
     const url = new URL(location.href);
     url.searchParams.set('view', 'calendar');
     url.searchParams.set('month', dateKey(calendar.getDate()).slice(0,7));
@@ -155,6 +157,29 @@ const calendar = new FullCalendar.Calendar(document.getElementById('uesl-calenda
     history.replaceState(history.state,'',url);
   }
 });
+const calendarView = document.getElementById('calendar-view');
+const eventsView = document.getElementById('events-view');
+const viewButtons = [...document.querySelectorAll('[data-event-view]')];
+function setView(view) {
+  activeView = view;
+  const showCalendar = view === 'calendar';
+  calendarView.hidden = !showCalendar;
+  calendarView.classList.toggle('ocs__hidden', !showCalendar);
+  eventsView.hidden = showCalendar;
+  eventsView.classList.toggle('ocs__hidden', showCalendar);
+  for (const button of viewButtons) {
+    const active = button.dataset.eventView === view;
+    button.classList.toggle('accent', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  const url = new URL(location.href);
+  if (showCalendar) url.searchParams.set('view', 'calendar');
+  else for (const key of ['view','month','day','series','before']) url.searchParams.delete(key);
+  history.replaceState(history.state,'',url);
+  if (showCalendar) requestAnimationFrame(() => calendar.updateSize());
+}
+for (const button of viewButtons) button.addEventListener('click', () => setView(button.dataset.eventView));
+setView(activeView);
 narrow.addEventListener('change',() => calendar.batchRendering(() => {
   calendar.setOption('headerToolbar',toolbar());
   calendar.setOption('footerToolbar',narrow.matches ? {left:views} : false);
