@@ -27,11 +27,11 @@ test('community routes render one title, valid section targets, and working loca
 test('homepage leads with gatherings and links to the community hub', () => {
   const html = read('_site/index.html');
   const hero = html.slice(html.indexOf('<section id="home"'), html.indexOf('aria-label="Explore UESL"'));
-  assert.match(hero, /href="\/events\/"/);
+  assert.match(html, /id="next-gathering"[^>]*data-events-url="\/events\/"/);
   assert.doesNotMatch(hero, /href="\/play\//);
   const hub = html.match(/<nav[^>]+aria-label="Explore UESL"[\s\S]*?<\/nav>/)[0];
   for (const route of ['events', 'gallery', 'play', 'locations', 'announcements', 'contact']) assert.ok(hub.includes(`href="/${route}/"`));
-  assert.match(hero, /id="gatherings"/);
+  assert.match(html, /id="next-gathering"/);
   assert.match(hero, /id="announcements"/);
   assert.match(html, /href="\/play\/"/);
 });
@@ -42,7 +42,7 @@ test('event and contact empty states do not promise registrations or message del
   assert.doesNotMatch(calendar, /data-event-feed="upcoming"|data-calendar-view/);
   assert.match(calendar, /id="calendar-type"/);
   assert.match(calendar, /id="event-grid"/);
-  assert.match(read('_site/index.html'), /data-event-feed="fortnight"/);
+  assert.match(calendar, /id="next-gathering"/);
   const contact = read('_site/contact/index.html');
   assert.match(contact, /https:\/\/www.unifiedesl.com\/#contact/);
   assert.doesNotMatch(contact, /formspree|novalidate/);

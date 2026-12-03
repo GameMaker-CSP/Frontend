@@ -9,6 +9,7 @@ permalink: /events/
 <!-- The sidebar controls the calendar, while the cards below show matching gathering details. -->
 <section id="event-calendar" class="ocs__stack" aria-labelledby="events-heading">
   <h1 id="events-heading" class="ocs__section-title">Community events</h1>
+  {% include uesl-next-event.html %}
   <div class="ocs__links" role="group" aria-label="Event view">
     <button type="button" class="ocs__btn accent" id="view-events" data-event-view="events" aria-pressed="true">Event View</button>
     <button type="button" class="ocs__btn" id="view-calendar" data-event-view="calendar" aria-pressed="false">Calendar View</button>

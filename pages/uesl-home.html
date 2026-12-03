@@ -5,15 +5,10 @@ description: Inclusive gaming, esports and technology in San Diego and Imperial 
 permalink: /
 ---
 <h1 class="ocs__section-title" id="hero-heading">UESL community hub</h1>
+{% include uesl-next-event.html %}
 <section id="home" class="ocs__grid cols-2" aria-labelledby="hero-heading" data-photo-gallery>
 <div class="ocs__stack">
-  <section class="ocs__card" id="gatherings" aria-labelledby="gatherings-heading" data-event-feed="fortnight">
-    <h2 id="gatherings-heading">Coming up</h2>
-    <p class="ocs__caption">Next 14 days</p>
-    <p data-event-status role="status">Loading the schedule…</p>
-    <div data-event-items></div>
-    <a href="{{ '/events/' | relative_url }}">All events →</a>
-  </section>
+
   <section class="ocs__card" id="announcements" aria-labelledby="updates-heading">
     <h2 id="updates-heading">Community notices</h2>
     {% assign today = site.time | date: '%Y-%m-%d' %}
@@ -79,4 +74,3 @@ permalink: /
 
 {% include uesl-photo-viewer.html %}
 <script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>
-<script type="module" src="{{ '/assets/js/uesl-community/event-lists.mjs' | relative_url }}"></script>

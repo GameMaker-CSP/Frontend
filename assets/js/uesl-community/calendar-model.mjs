@@ -61,10 +61,10 @@ export function archiveGroups(events, names) {
   return [...groups.values()];
 }
 
-export function nextGatherings(live, limit) {
+export function nextGatherings(live, limit, days = 14) {
   const reports = JSON.parse(document.getElementById('published-event-reports').textContent);
   const now = Date.now();
-  const end = now + 14 * 86400000;
+  const end = now + days * 86400000;
   return [...reports.filter(row => row.ends_at_utc), ...live.filter(row => row.state === 'published')]
     .filter(row => Date.parse(row.ends_at_utc) > now && Date.parse(row.starts_at_utc) < end)
     .sort((a, b) => Date.parse(a.starts_at_utc) - Date.parse(b.starts_at_utc)).slice(0, limit);
