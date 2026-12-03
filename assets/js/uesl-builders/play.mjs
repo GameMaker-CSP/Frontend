@@ -24,7 +24,7 @@ function selectBuilder(kind, { updateLocation = true, focus = false } = {}) {
     const active = panel.dataset.builderPanel === kind;
     const frame = panel.querySelector('iframe');
     panel.hidden = !active;
-    // Retain each iframe: switching never discards in-progress code or settings.
+    // Retain each iframe so switching builders preserves in-progress work.
     if (active && !frame.hasAttribute('src')) {
       frame.src = builderSource(frame.dataset.src, location.origin, location.search, kind);
     }
