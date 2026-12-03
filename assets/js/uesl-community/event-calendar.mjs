@@ -77,7 +77,8 @@ function matches(event) {
     (!term || [event.title,event.description,event.location].join(' ').toLowerCase().includes(term));
 }
 function url(event) { return event.source || eventLink(event.id); }
-function card(event) {
+const buttonTones = ['accent','alert-red','alert-yellow','alert-green'];
+function card(event, index) {
   const isPast = event.endDay < localDay(Date.now());
   const item = node('article','','ocs__card' + (isPast ? '' : ' ocs__callout'));
   const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
@@ -101,7 +102,7 @@ function card(event) {
   const heading = node('h3',event.title);
   const date = node('time',event.source && !event.timezone ? new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(event.startDay)) : timestamp(event.starts_at_utc,event.timezone));
   date.dateTime = event.starts_at_utc;
-  const link = node('a',event.source ? 'Event information →' : 'Event details →','ocs__btn');
+  const link = node('a',event.source ? 'Event information →' : 'Event details →',`ocs__btn ${buttonTones[index % buttonTones.length]}`);
   link.href = url(event);
   const details = node('p','','ocs__caption');
   details.append(date,' · ',event.location);
@@ -115,7 +116,7 @@ function renderCards() {
     if (ap !== bp) return Number(ap)-Number(bp);
     return ap ? b.startDay.localeCompare(a.startDay) : a.startDay.localeCompare(b.startDay);
   });
-  cards.replaceChildren(...visible.slice(0,visibleLimit).map(card));
+  cards.replaceChildren(...visible.slice(0,visibleLimit).map((event, index) => card(event, index)));
   count.textContent = visible.length ? visible.length + ' events' : 'No matching gatherings.';
   more.parentElement.hidden = visible.length <= visibleLimit;
 }
