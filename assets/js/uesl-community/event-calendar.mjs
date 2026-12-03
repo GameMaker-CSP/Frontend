@@ -81,6 +81,7 @@ const buttonTones = ['accent','alert-red','alert-yellow','alert-green'];
 function card(event, index) {
   const isPast = event.endDay < localDay(Date.now());
   const item = node('article','','ocs__card' + (isPast ? '' : ' ocs__callout'));
+  item.id = 'gathering-' + event.id;
   const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
   if (photo) {
     const image = node('img','','ocs__image-frame ocs__module-image');
@@ -196,4 +197,5 @@ document.getElementById('calendar-retry').onclick = load;
 document.addEventListener('uesl-community-updated',load);
 calendar.render();
 renderCards();
+if (location.hash.startsWith('#gathering-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 load();
