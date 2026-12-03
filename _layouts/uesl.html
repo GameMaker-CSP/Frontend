@@ -21,6 +21,7 @@
   <script src="{{ '/assets/js/keyboard-shortcuts.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </head>
 <body class="ocs-site{% if page.builder_workspace %} uesl-builder-root{% endif %}" data-baseurl="{{ site.baseurl }}" data-api-same-origin="{{ site.api_same_origin | default: false }}">
+  <!-- Shared navigation is rendered before the page-specific content. -->
   {% include uesl-navigation.html %}
   {% if layout.hide_main_wrapper %}
     {{ content }}
