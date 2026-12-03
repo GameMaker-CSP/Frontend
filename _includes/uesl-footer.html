@@ -1,17 +1,6 @@
 <!-- Shared footer repeats key links and organization contact details across UESL pages. -->
 <footer class="ocs__container ocs__stack" aria-labelledby="footer-heading">
   <h2 class="ocs__sr-only" id="footer-heading">Unified Esports League footer</h2>
-  <div class="ocs__callout ocs__stack">
-    <div class="ocs__links">
-      <h2 class="ocs__section-title">Unified Esports League</h2>
-      <span class="ocs__badge">501(c)(3) nonprofit · EIN 88-2591302</span>
-    </div>
-    <p class="ocs__description">Helping people with disabilities grow through their passion for technology.</p>
-    <div class="ocs__links">
-      <a class="ocs__btn accent fill" href="{{ '/contact/' | relative_url }}">Contact UESL</a>
-      <a class="ocs__btn" href="https://www.paypal.com/donate/?hosted_button_id=UYQT933YT3S32">Donate</a>
-    </div>
-  </div>
   <div class="ocs__grid cols-3">
     <section class="ocs__card ocs__stack" aria-labelledby="footer-explore-heading">
       <h2 class="ocs__section-title" id="footer-explore-heading">Explore</h2>
@@ -28,23 +17,21 @@
       <ul class="ocs__links">
         <li><a href="https://www.unifiedesl.com/foundation">Foundation</a></li>
         <li><a href="https://www.unifiedesl.com/about">Leadership</a></li>
-        <li><a href="https://www.unifiedesl.com/theportal">The Portal</a></li>
-        <li><a href="https://www.unifiedesl.com/faq">Full FAQ</a></li>
+        <li><a href="https://www.unifiedesl.com/faq">FAQ</a></li>
         <li><a href="https://www.paypal.com/donate/?hosted_button_id=UYQT933YT3S32">Donate</a></li>
       </ul>
     </section>
     <section class="ocs__card ocs__stack" aria-labelledby="footer-contact-heading">
       <h2 class="ocs__section-title" id="footer-contact-heading">Contact</h2>
       <ul class="ocs__links">
-        <li><a class="ocs__btn" href="tel:+18586332344">(858) 633-2344</a></li>
-        <li><a class="ocs__btn" href="mailto:services@unifiedesl.com">Client services</a></li>
-        <li><a class="ocs__btn" href="mailto:matthew@unifiedesl.com">Matthew Iske</a></li>
-        <li><a class="ocs__btn" href="mailto:wendy@unifiedesl.com">Wendy Munoz</a></li>
+        <li><a href="tel:+18586332344">(858) 633-2344</a></li>
+        <li><a href="mailto:services@unifiedesl.com">Client services</a></li>
+        <li><a href="{{ '/contact/' | relative_url }}">Contact UESL</a></li>
       </ul>
     </section>
   </div>
   <div class="ocs__links">
-    <p class="ocs__caption">© {{ site.time | date: '%Y' }} Unified Esports League</p>
+    <p class="ocs__caption">© {{ site.time | date: '%Y' }} Unified Esports League · 501(c)(3) nonprofit · EIN 88-2591302</p>
     <a class="ocs__caption" href="https://www.unifiedesl.com">unifiedesl.com</a>
   </div>
 </footer>
