@@ -78,7 +78,8 @@ function matches(event) {
 }
 function url(event) { return event.source || eventLink(event.id); }
 function card(event) {
-  const item = node('article','','ocs__card');
+  const isPast = event.endDay < localDay(Date.now());
+  const item = node('article','','ocs__card' + (isPast ? '' : ' ocs__callout'));
   const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
   if (photo) {
     const image = node('img','','ocs__image-frame ocs__module-image');
@@ -94,9 +95,9 @@ function card(event) {
     item.append(image);
   }
   const meta = node('div','','ocs__links');
-  meta.append(node('span',event.event_type || 'Gathering','ocs__badge'));
+  meta.append(node('span',event.event_type || 'Event','ocs__badge'));
   if (event.state === 'cancelled') meta.append(node('span','Cancelled','ocs__badge'));
-  else if (event.endDay < localDay(Date.now())) meta.append(node('span','Past event','ocs__caption'));
+  else if (isPast) meta.append(node('span','Past event','ocs__caption'));
   const heading = node('h3',event.title);
   const date = node('time',event.source && !event.timezone ? new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(event.startDay)) : timestamp(event.starts_at_utc,event.timezone));
   date.dateTime = event.starts_at_utc;
