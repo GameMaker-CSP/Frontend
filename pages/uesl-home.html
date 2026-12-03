@@ -36,30 +36,30 @@ permalink: /
 </section>
 
 {% capture explore_links %}
-<nav class="ocs__grid cols-3 ocs__grid--color" aria-label="Explore UESL">
+<nav class="ocs__grid cols-2 ocs__grid--color" aria-label="Explore UESL">
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/events/' | relative_url }}">
     <strong>Events →</strong>
-    <small>Calendar and gatherings</small>
+    <span class="ocs__description">Browse the full calendar, see upcoming gatherings, and find details for each community event.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/gallery/' | relative_url }}">
     <strong>Gallery →</strong>
-    <small>Photos from our community</small>
+    <span class="ocs__description">Explore photos from tournaments, arena openings, and community programs.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/play/' | relative_url }}">
     <strong>Game Maker →</strong>
-    <small>Build and play your own games</small>
+    <span class="ocs__description">Create, test, and share your own games with the browser-based Game Maker.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/locations/' | relative_url }}">
     <strong>Locations →</strong>
-    <small>Find a gaming center near you</small>
+    <span class="ocs__description">Find UESL gaming centers near you, including hours and directions.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/announcements/' | relative_url }}">
     <strong>Announcements →</strong>
-    <small>News and operating hours</small>
+    <span class="ocs__description">Read the latest community news, schedule changes, closures, and operating hours.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/contact/' | relative_url }}">
     <strong>Contact →</strong>
-    <small>Enrollment, tours and questions</small>
+    <span class="ocs__description">Ask about enrollment, tours, accessibility support, or partnership opportunities.</span>
   </a>
 </nav>
 {% endcapture %}
