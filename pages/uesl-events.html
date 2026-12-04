@@ -41,7 +41,18 @@ permalink: /events/
       <h2 id="event-results-heading">Events</h2>
       <span class="ocs__caption" id="event-count" role="status"></span>
     </div>
-    <div id="event-grid" class="ocs__grid cols-3"></div>
+    <div id="event-grid" class="ocs__stack">
+      <section class="ocs__stack" aria-labelledby="upcoming-events-heading">
+        <h3 id="upcoming-events-heading">Upcoming events</h3>
+        <div id="upcoming-events" class="ocs__grid cols-3"></div>
+        <p class="ocs__caption" id="upcoming-events-empty" hidden>No upcoming events match these filters.</p>
+      </section>
+      <section class="ocs__stack" aria-labelledby="past-events-heading">
+        <h3 id="past-events-heading">Past events</h3>
+        <div id="past-events" class="ocs__grid cols-3"></div>
+        <p class="ocs__caption" id="past-events-empty" hidden>No past events match these filters.</p>
+      </section>
+    </div>
     <div hidden><button class="ocs__btn accent" id="events-more" type="button">Show more events</button></div>
   </section>
   <noscript>Turn on JavaScript to view the event calendar.</noscript>

@@ -62,7 +62,10 @@ const type = document.getElementById('calendar-type');
 const search = document.getElementById('calendar-search');
 const past = document.getElementById('calendar-past');
 const closed = document.getElementById('calendar-include-closures');
-const cards = document.getElementById('event-grid');
+const upcomingCards = document.getElementById('upcoming-events');
+const pastCards = document.getElementById('past-events');
+const upcomingEmpty = document.getElementById('upcoming-events-empty');
+const pastEmpty = document.getElementById('past-events-empty');
 const count = document.getElementById('event-count');
 const more = document.getElementById('events-more');
 let rows = reportRows;
@@ -80,7 +83,7 @@ function url(event) { return event.source || eventLink(event.id); }
 const buttonTones = ['accent','alert-red','alert-yellow','alert-green'];
 function card(event, index) {
   const isPast = event.endDay < localDay(Date.now());
-  const item = node('article','','ocs__card' + (isPast ? '' : ' ocs__callout'));
+  const item = node('article','','ocs__card ' + (isPast ? 'ocs__status-pill--bad' : 'ocs__callout'));
   item.id = 'gathering-' + event.id;
   const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
   if (photo) {
@@ -99,7 +102,7 @@ function card(event, index) {
   const meta = node('div','','ocs__links');
   meta.append(node('span',event.event_type || 'Event','ocs__badge'));
   if (event.state === 'cancelled') meta.append(node('span','Cancelled','ocs__badge'));
-  else if (isPast) meta.append(node('span','Past event','ocs__caption'));
+  else if (isPast) meta.append(node('span','Past event','ocs__status-pill ocs__status-pill--bad'));
   const heading = node('h3',event.title);
   const date = node('time',event.source && !event.timezone ? new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(event.startDay)) : timestamp(event.starts_at_utc,event.timezone));
   date.dateTime = event.starts_at_utc;
@@ -112,14 +115,17 @@ function card(event, index) {
 }
 function renderCards() {
   const today = localDay(Date.now());
-  const visible = rows.filter(matches).sort((a,b) => {
-    const ap = a.endDay < today, bp = b.endDay < today;
-    if (ap !== bp) return Number(ap)-Number(bp);
-    return ap ? b.startDay.localeCompare(a.startDay) : a.startDay.localeCompare(b.startDay);
-  });
-  cards.replaceChildren(...visible.slice(0,visibleLimit).map((event, index) => card(event, index)));
+  const visible = rows.filter(matches);
+  const upcoming = visible.filter(event => event.endDay >= today)
+    .sort((a,b) => a.startDay.localeCompare(b.startDay));
+  const pastEvents = visible.filter(event => event.endDay < today)
+    .sort((a,b) => b.startDay.localeCompare(a.startDay));
+  upcomingCards.replaceChildren(...upcoming.slice(0,visibleLimit).map((event, index) => card(event, index)));
+  pastCards.replaceChildren(...pastEvents.slice(0,visibleLimit).map((event, index) => card(event, index)));
+  upcomingEmpty.hidden = upcoming.length > 0;
+  pastEmpty.hidden = pastEvents.length > 0;
   count.textContent = visible.length ? visible.length + ' events' : 'No matching gatherings.';
-  more.parentElement.hidden = visible.length <= visibleLimit;
+  more.parentElement.hidden = upcoming.length <= visibleLimit && pastEvents.length <= visibleLimit;
 }
 function refresh() {
   calendar.refetchEvents();
