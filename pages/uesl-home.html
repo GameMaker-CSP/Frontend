@@ -3,74 +3,221 @@ layout: uesl
 title: Home
 description: Inclusive gaming, esports and technology in San Diego and Imperial counties.
 permalink: /
+hide_footer: true
 ---
-<section id="home" class="ocs__grid cols-2" aria-label="Home highlights" data-photo-gallery>
-<div class="ocs__stack">
+<style>
+  #main {
+    position: relative;
+    z-index: 1;
+  }
 
-  <section class="ocs__card ocs__stack" id="next-event-card" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
-    <h2 id="next-event-heading">Next Event</h2>
-    <div class="ocs__stack" data-next-card-content hidden>
-      <img class="ocs__image-frame ocs__module-image" data-next-card-image alt="" loading="lazy" hidden>
-      <h3 data-next-card-title></h3>
-      <p class="ocs__description" data-next-card-description></p>
-      <p class="ocs__caption" data-next-card-details></p>
-      <div><a class="ocs__btn accent" data-next-card-link>Event details &amp; registration</a></div>
-    </div>
-    <p class="ocs__description" data-next-card-empty>No upcoming events are scheduled yet.</p>
-  </section>
-</div>
-  <section class="ocs__card ocs__stack" aria-label="Featured community photos" aria-roledescription="carousel" data-photo-carousel>
-    {% assign hero_photo = site.data.uesl_gallery | first %}
-    <div data-photo-slide>
-      {% include uesl-photo-row.html photo=hero_photo featured=true priority=true %}
-    </div>
-    <template data-photo-slides>
-      {% for photo in site.data.uesl_gallery offset: 1 %}
-        {% include uesl-photo-row.html photo=photo featured=true %}
-      {% endfor %}
-    </template>
-    <a href="{{ '/gallery/' | relative_url }}">View full gallery →</a>
-  </section>
-</section>
+  #home-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--bg);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    will-change: transform;
+    animation: home-background-drift 20s ease-in-out infinite;
+  }
 
+  @keyframes home-background-drift {
+    0%,
+    100% {
+      transform: scale(1.1) translate3d(-2.5%, -1.5%, 0);
+    }
+    50% {
+      transform: scale(1.18) translate3d(2.5%, 1.5%, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #home-bg {
+      animation: none;
+    }
+  }
+
+  #home-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 12, 22, .35), rgba(7, 12, 22, .82));
+  }
+
+  .home-hero {
+    align-content: center;
+    height: 100%;
+    padding: clamp(1rem, 4vw, 3rem);
+  }
+
+  .home-hero h1 {
+    margin: 0;
+    max-width: 12ch;
+    color: #fff;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.02;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, .6);
+  }
+
+  #home > div:last-child a.ocs__card {
+    color: var(--pref-text-color);
+    text-decoration: none;
+    transition: transform .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+
+  #home > div:last-child a.ocs__card strong {
+    color: var(--pref-text-color);
+  }
+
+  #home > div:last-child a.ocs__card .ocs__description {
+    color: var(--text-muted);
+  }
+
+  #home > div:last-child a.ocs__card:hover,
+  #home > div:last-child a.ocs__card:focus-visible {
+    color: var(--pref-text-color);
+    text-decoration: none;
+    opacity: 1;
+    border-color: var(--pref-accent-color);
+    background: var(--panel-mid);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+  }
+
+  #home > div:last-child a.ocs__card:hover .ocs__description,
+  #home > div:last-child a.ocs__card:focus-visible .ocs__description {
+    color: var(--pref-text-color);
+  }
+
+  #home > div:last-child a.ocs__card:focus-visible {
+    outline: 3px solid var(--pref-accent-color);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 48rem) {
+    html,
+    body {
+      overflow: hidden;
+    }
+
+    #main {
+      height: calc(100vh - var(--uesl-header-height, 3.875rem));
+      height: calc(100dvh - var(--uesl-header-height, 3.875rem));
+      min-height: 0;
+      padding-block: clamp(.5rem, 1.5vh, 1rem);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    #main > #home {
+      height: 100%;
+      min-height: 0;
+    }
+
+    #home > .ocs__stack {
+      height: 100%;
+      min-height: 0;
+      align-content: center;
+    }
+
+    #home > div:last-child {
+      max-height: 100%;
+      min-height: 0;
+    }
+
+    #home > div:last-child nav {
+      align-content: start;
+      height: 100%;
+      grid-auto-rows: minmax(0, 1fr);
+    }
+  }
+</style>
 {% capture explore_links %}
 <nav class="ocs__grid cols-2 ocs__grid--color" aria-label="Explore UESL">
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/events/' | relative_url }}">
     <strong>📅 Events →</strong>
-    <span class="ocs__description">Browse the full calendar, see upcoming gatherings, and find details for each community event.</span>
+    <span class="ocs__description">Find upcoming community gatherings.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/gallery/' | relative_url }}">
     <strong>🖼️ Gallery →</strong>
-    <span class="ocs__description">Explore photos from tournaments, arena openings, and community programs.</span>
+    <span class="ocs__description">See tournament and event photos.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/play/' | relative_url }}">
     <strong>🎮 Game Maker →</strong>
-    <span class="ocs__description">Create, test, and share your own games with the browser-based Game Maker.</span>
+    <span class="ocs__description">Build and play your games.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/locations/' | relative_url }}">
     <strong>📍 Locations →</strong>
-    <span class="ocs__description">Find UESL gaming centers near you, including hours and directions.</span>
+    <span class="ocs__description">Find gaming centers near you.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/announcements/' | relative_url }}">
     <strong>📢 Announcements →</strong>
-    <span class="ocs__description">Read the latest community news, schedule changes, closures, and operating hours.</span>
+    <span class="ocs__description">Read the latest community news.</span>
   </a>
   <a class="ocs__card ocs__stack ocs__grid-cell" href="{{ '/contact/' | relative_url }}">
     <strong>✉️ Contact →</strong>
-    <span class="ocs__description">Ask about enrollment, tours, accessibility support, or partnership opportunities.</span>
+    <span class="ocs__description">Ask about enrollment and tours.</span>
   </a>
 </nav>
 {% endcapture %}
-<div>
-  <template shadowrootmode="open">
-    {% include ocs-styles.html color_grid=true %}
+<section id="home" class="ocs__grid cols-2" aria-label="Home highlights">
+  <div class="ocs__stack home-hero">
+    <h1>Unified E-Sports League</h1>
+  </div>
+  <div>
+    <template shadowrootmode="open">
+      <style>
+        :host {
+          display: block;
+          height: 100%;
+          min-height: 0;
+        }
+        nav {
+          height: 100%;
+          grid-auto-rows: minmax(0, 1fr);
+        }
+        .ocs__card {
+          min-height: 0;
+        }
+        nav a.ocs__card {
+          color: var(--pref-text-color);
+          text-decoration: none;
+          transition: transform .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+        }
+        nav a.ocs__card strong {
+          color: var(--pref-text-color);
+        }
+        nav a.ocs__card .ocs__description {
+          color: var(--text-muted);
+        }
+        nav a.ocs__card:hover,
+        nav a.ocs__card:focus-visible {
+          color: var(--pref-text-color);
+          text-decoration: none;
+          border-color: var(--pref-accent-color);
+          background: var(--panel-mid);
+          transform: translateY(-2px);
+          box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+        }
+        nav a.ocs__card:hover .ocs__description,
+        nav a.ocs__card:focus-visible .ocs__description {
+          color: var(--pref-text-color);
+        }
+        nav a.ocs__card:focus-visible {
+          outline: 3px solid var(--pref-accent-color);
+          outline-offset: 3px;
+        }
+      </style>
+      {% include ocs-styles.html color_grid=true %}
+      {{ explore_links }}
+    </template>
+    {% comment %}Fallback for browsers without declarative shadow roots.{% endcomment %}
     {{ explore_links }}
-  </template>
-  {% comment %}Fallback for browsers without declarative shadow roots.{% endcomment %}
-  {{ explore_links }}
-</div>
+  </div>
+</section>
 
-{% include uesl-photo-viewer.html %}
+<div id="home-bg" aria-hidden="true"></div>
 <script type="application/json" id="calendar-gallery">{{ site.data.uesl_gallery | jsonify | replace: '<', '\u003c' }}</script>
 <script type="module" src="{{ '/assets/js/uesl-community/next-event.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>

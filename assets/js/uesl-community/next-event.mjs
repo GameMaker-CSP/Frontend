@@ -9,6 +9,22 @@ const eventsUrl = card?.dataset.eventsUrl || banner?.dataset.eventsUrl;
 let live = [];
 let generation = 0;
 let expiry;
+const pageBackground = document.getElementById('home-bg');
+
+function setPageBackground(url) {
+  if (!pageBackground) return;
+  pageBackground.style.backgroundImage = url ? `url(${JSON.stringify(url)})` : '';
+}
+
+function resolveBackground(event) {
+  const fallback = gallery[0];
+  if (!event) return fallback ? fallback.image + '?format=1500w' : null;
+  const photo = event.gallery_id ? gallery.find(entry => entry.id === event.gallery_id)
+    : event.source ? gallery.find(entry => entry.source === event.source) : null;
+  if (photo) return photo.image + '?format=1500w';
+  if (event.cover_photo_id) return photoURL('/api/events/' + event.id + '/photos/' + event.cover_photo_id + '/thumb');
+  return fallback ? fallback.image + '?format=1500w' : null;
+}
 
 function eventURL(event) {
   return event.source && eventsUrl
@@ -56,6 +72,7 @@ function render() {
     }
   }
   renderCard(event);
+  setPageBackground(resolveBackground(event));
   if (event) expiry = setTimeout(refresh, Math.min(2147483647, Math.max(1, Date.parse(event.ends_at_utc) - Date.now())));
 }
 async function refresh() {
