@@ -4,21 +4,19 @@ title: Home
 description: Inclusive gaming, esports and technology in San Diego and Imperial counties.
 permalink: /
 ---
-<h1 class="ocs__section-title" id="hero-heading">UESL community hub</h1>
-{% include uesl-next-event.html %}
-<section id="home" class="ocs__grid cols-2" aria-labelledby="hero-heading" data-photo-gallery>
+<section id="home" class="ocs__grid cols-2" aria-label="Home highlights" data-photo-gallery>
 <div class="ocs__stack">
 
-  <section class="ocs__card" id="announcements" aria-labelledby="updates-heading">
-    <h2 id="updates-heading">Community notices</h2>
-    {% assign today = site.time | date: '%Y-%m-%d' %}
-    {% assign notices = site.data.uesl_announcements | where_exp: 'notice', 'notice.ends_on >= today' %}
-    {% for notice in notices limit: 2 %}
-      <p><strong>{{ notice.title | escape }}</strong> · <time datetime="{{ notice.starts_on }}">{{ notice.dates | escape }}</time></p>
-    {% else %}
-      <p>No current notices.</p>
-    {% endfor %}
-    <a href="{{ '/announcements/' | relative_url }}">All notices →</a>
+  <section class="ocs__card ocs__stack" id="next-event-card" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
+    <h2 id="next-event-heading">Next Event</h2>
+    <div class="ocs__stack" data-next-card-content hidden>
+      <img class="ocs__image-frame ocs__module-image" data-next-card-image alt="" loading="lazy" hidden>
+      <h3 data-next-card-title></h3>
+      <p class="ocs__description" data-next-card-description></p>
+      <p class="ocs__caption" data-next-card-details></p>
+      <div><a class="ocs__btn accent" data-next-card-link>Event details &amp; registration</a></div>
+    </div>
+    <p class="ocs__description" data-next-card-empty>No upcoming events are scheduled yet.</p>
   </section>
 </div>
   <section class="ocs__card ocs__stack" aria-label="Featured community photos" aria-roledescription="carousel" data-photo-carousel>
@@ -73,4 +71,6 @@ permalink: /
 </div>
 
 {% include uesl-photo-viewer.html %}
+<script type="application/json" id="calendar-gallery">{{ site.data.uesl_gallery | jsonify | replace: '<', '\u003c' }}</script>
+<script type="module" src="{{ '/assets/js/uesl-community/next-event.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>

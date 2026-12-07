@@ -1,0 +1,32 @@
+#next-event-card {
+  gap: .5rem;
+  padding: clamp(.6rem, 2vw, .9rem);
+  border-radius: 1.75rem;
+}
+
+#next-event-card [hidden] {
+  display: none;
+}
+
+#next-event-card > h2 {
+  margin: 0;
+}
+
+#next-event-card [data-next-card-content] {
+  gap: .5rem;
+}
+
+#next-event-card [data-next-card-title] {
+  margin: 0;
+}
+
+#next-event-card [data-next-card-image] {
+  width: 100%;
+  height: clamp(12rem, 36vw, 20rem);
+  object-fit: cover;
+  border-radius: 1.25rem;
+}
+
+#next-event-card [data-next-card-empty] {
+  margin: 0;
+}

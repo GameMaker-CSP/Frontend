@@ -1,20 +1,62 @@
 import {nextGatherings} from './calendar-model.mjs';
-import {eventLink, request, timestamp} from './event-api.mjs';
+import {eventLink, photoURL, request, timestamp} from './event-api.mjs';
 
 const banner = document.getElementById('next-gathering');
+const card = document.getElementById('next-event-card');
+const galleryNode = document.getElementById('calendar-gallery');
+const gallery = galleryNode ? JSON.parse(galleryNode.textContent) : [];
+const eventsUrl = card?.dataset.eventsUrl || banner?.dataset.eventsUrl;
 let live = [];
 let generation = 0;
 let expiry;
+
+function eventURL(event) {
+  return event.source && eventsUrl
+    ? eventsUrl + '?view=events#gathering-' + encodeURIComponent(event.id)
+    : eventLink(event.id);
+}
+
+function renderCard(event) {
+  if (!card) return;
+  const content = card.querySelector('[data-next-card-content]');
+  const empty = card.querySelector('[data-next-card-empty]');
+  content.hidden = !event;
+  empty.hidden = Boolean(event);
+  if (!event) return;
+  card.querySelector('[data-next-card-title]').textContent = event.title;
+  card.querySelector('[data-next-card-description]').textContent = event.description || '';
+  card.querySelector('[data-next-card-details]').textContent = timestamp(event.starts_at_utc, event.timezone) + ' · ' + event.location;
+  card.querySelector('[data-next-card-link]').href = eventURL(event);
+  const image = card.querySelector('[data-next-card-image]');
+  const photo = event.gallery_id ? gallery.find(entry => entry.id === event.gallery_id)
+    : event.source ? gallery.find(entry => entry.source === event.source) : null;
+  const cover = event.cover_photo_id ? photoURL('/api/events/' + event.id + '/photos/' + event.cover_photo_id + '/thumb') : null;
+  const fallback = gallery[0];
+  const source = photo ? photo.image + '?format=500w' : cover || (fallback ? fallback.image + '?format=500w' : null);
+  if (source) {
+    image.src = source;
+    image.alt = photo ? photo.alt : fallback ? fallback.alt : event.title;
+    image.hidden = false;
+  } else {
+    image.removeAttribute('src');
+    image.hidden = true;
+  }
+}
+
 function render() {
   clearTimeout(expiry);
   const [event] = nextGatherings(live, 1, Infinity);
-  banner.hidden = !event;
-  if (!event) return;
-  const link = banner.querySelector('[data-next-title]');
-  link.textContent = event.title;
-  link.href = event.source ? banner.dataset.eventsUrl + '?view=events#gathering-' + encodeURIComponent(event.id) : eventLink(event.id);
-  banner.querySelector('[data-next-details]').textContent = timestamp(event.starts_at_utc, event.timezone) + ' · ' + event.location;
-  expiry = setTimeout(refresh, Math.min(2147483647, Math.max(1, Date.parse(event.ends_at_utc) - Date.now())));
+  if (banner) {
+    banner.hidden = !event;
+    if (event) {
+      const link = banner.querySelector('[data-next-title]');
+      link.textContent = event.title;
+      link.href = eventURL(event);
+      banner.querySelector('[data-next-details]').textContent = timestamp(event.starts_at_utc, event.timezone) + ' · ' + event.location;
+    }
+  }
+  renderCard(event);
+  if (event) expiry = setTimeout(refresh, Math.min(2147483647, Math.max(1, Date.parse(event.ends_at_utc) - Date.now())));
 }
 async function refresh() {
   const run = ++generation;

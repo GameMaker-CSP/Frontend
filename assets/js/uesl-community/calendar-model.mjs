@@ -62,7 +62,7 @@ export function archiveGroups(events, names) {
 }
 
 export function nextGatherings(live, limit, days = 14) {
-  const reports = JSON.parse(document.getElementById('published-event-reports').textContent);
+  const reports = JSON.parse(document.getElementById('published-event-reports')?.textContent || '[]');
   const now = Date.now();
   const end = now + days * 86400000;
   return [...reports.filter(row => row.ends_at_utc), ...live.filter(row => row.state === 'published')]
