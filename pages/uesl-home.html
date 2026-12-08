@@ -98,39 +98,28 @@ hide_footer: true
   }
 
   @media (min-width: 48rem) {
-    html,
-    body {
-      overflow: hidden;
-    }
-
     #main {
-      height: calc(100vh - var(--uesl-header-height, 3.875rem));
-      height: calc(100dvh - var(--uesl-header-height, 3.875rem));
-      min-height: 0;
+      min-height: calc(100vh - var(--uesl-header-height, 3.875rem));
+      min-height: calc(100dvh - var(--uesl-header-height, 3.875rem));
       padding-block: clamp(.5rem, 1.5vh, 1rem);
-      grid-template-rows: minmax(0, 1fr);
+      grid-template-rows: minmax(min-content, 1fr);
     }
 
     #main > #home {
-      height: 100%;
-      min-height: 0;
+      min-height: 100%;
     }
 
     #home > .ocs__stack {
-      height: 100%;
-      min-height: 0;
       align-content: center;
     }
 
     #home > div:last-child {
-      max-height: 100%;
       min-height: 0;
     }
 
     #home > div:last-child nav {
       align-content: start;
-      height: 100%;
-      grid-auto-rows: minmax(0, 1fr);
+      grid-auto-rows: minmax(min-content, 1fr);
     }
   }
 </style>
@@ -171,15 +160,14 @@ hide_footer: true
       <style>
         :host {
           display: block;
-          height: 100%;
-          min-height: 0;
+          min-height: 100%;
         }
         nav {
-          height: 100%;
-          grid-auto-rows: minmax(0, 1fr);
+          align-content: start;
+          grid-auto-rows: minmax(min-content, 1fr);
         }
         .ocs__card {
-          min-height: 0;
+          min-height: auto;
         }
         nav a.ocs__card {
           color: var(--pref-text-color);
