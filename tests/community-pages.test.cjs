@@ -24,16 +24,14 @@ test('community routes render one title, valid section targets, and working loca
   }
 });
 
-test('homepage leads with gatherings and links to the community hub', () => {
+test('homepage places the next event and photo gallery above four shortcuts', () => {
   const html = read('_site/index.html');
   const hero = html.slice(html.indexOf('<section id="home"'), html.indexOf('aria-label="Explore UESL"'));
-  assert.match(html, /id="next-gathering"[^>]*data-events-url="\/events\/"/);
+  assert.match(hero, /id="next-event-card"[^>]*data-events-url="\/events\/"[\s\S]*data-photo-carousel/);
   assert.doesNotMatch(hero, /href="\/play\//);
   const hub = html.match(/<nav[^>]+aria-label="Explore UESL"[\s\S]*?<\/nav>/)[0];
-  for (const route of ['events', 'gallery', 'play', 'locations', 'announcements', 'contact']) assert.ok(hub.includes(`href="/${route}/"`));
-  assert.match(html, /id="next-gathering"/);
-  assert.match(hero, /id="announcements"/);
-  assert.match(html, /href="\/play\/"/);
+  assert.deepEqual([...hub.matchAll(/href="([^"]+)"/g)].map(([, href]) => href),
+    ['/events/', '/gallery/', '/play/', '/contact/']);
 });
 
 test('event and contact empty states do not promise registrations or message delivery', () => {
@@ -71,10 +69,12 @@ test('homepage rotation uses the community gallery photos with one featured slid
   assert.equal(slides.length, photos.length);
   assert.equal((carousel.replace(template[0], '').match(/data-photo-open/g) || []).length, 1);
   assert.equal((template[1].match(/data-photo-open/g) || []).length, photos.length - 1);
-  for (const [index, photo] of photos.entries()) {
+  for (const photo of photos) {
     const collection = gallery.match(new RegExp(`<section[^>]+id="${photo.collection.toLowerCase().replaceAll(' ', '-')}"[\\s\\S]*?</section>`))[0];
     const figure = [...collection.matchAll(/<figure[\s\S]*?<\/figure>/g)].find(([content]) => content.includes(photo.image))[0];
-    for (const markup of [figure, slides[index]]) {
+    const slide = slides.find(markup => markup.includes(photo.image));
+    assert.ok(slide, `Missing carousel photo: ${photo.id}`);
+    for (const markup of [figure, slide]) {
       assert.ok(markup.includes(photo.image));
       assert.ok(markup.includes(`<strong>${photo.title}</strong>`));
       assert.ok(markup.includes(`<p data-photo-description>${photo.alt}</p>`));

@@ -1,0 +1,85 @@
+#hero-heading,
+#event-calendar #events-heading,
+.uesl-gallery #gallery-heading {
+  margin: 0;
+  font-size: clamp(1.375rem, 6vw, 2rem);
+}
+
+#next-gathering {
+  justify-content: space-between;
+  padding: .75rem 1rem;
+
+  > div { flex: 1 1 17rem; }
+  h2 { margin: 0 0 .25rem; font-size: .9rem; color: var(--pref-accent-color); }
+  p { margin: .25rem 0 0; }
+  [data-next-title] { font-size: 1.15rem; }
+}
+
+#home {
+  align-items: start;
+
+  [data-photo-carousel] { padding: 1rem; }
+
+  #announcements {
+    --ocs-space: .5rem;
+    padding: .75rem 1rem;
+
+    > div { justify-content: space-between; }
+    h2 { margin: 0; font-size: 1rem; }
+    ul { margin: 0; }
+  }
+}
+
+.uesl-shortcuts .ocs__btn {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  justify-content: stretch;
+  padding: 1rem;
+  text-align: start;
+  border-color: color-mix(in srgb, var(--pref-accent-color) 45%, var(--ui-border));
+
+  &:is(:hover, :focus-visible) { border-color: var(--pref-accent-color); }
+  .ocs__caption { font-weight: 400; }
+  .uesl-shortcut-action { color: var(--pref-accent-color); font-size: .875rem; }
+}
+
+#event-calendar {
+  > header { justify-content: space-between; }
+  #events-heading { display: block; } // The shared calendar skin hides h1.
+  :is(h2, #event-count, #event-grid > section > p, #calendar-error p) { margin: 0; }
+  #calendar-error { padding: .5rem 1rem; }
+  #event-grid .ocs__grid:empty { display: none; }
+  #event-grid article {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1rem;
+
+    :is(h3, p) { margin: 0; }
+    .ocs__btn { align-self: start; margin-block-start: auto; }
+  }
+}
+
+.uesl-gallery {
+  .uesl-gallery-header { justify-content: space-between; }
+  :is(h1, h2, h3, .uesl-gallery-header ul) { margin: 0; }
+  .uesl-gallery-header .ocs__btn { padding-inline: .75rem; }
+  #community-collections figure { margin: 0; padding: 1rem; }
+  #community-collections .ocs__module-image {
+    aspect-ratio: 3 / 2;
+    height: auto;
+    background: var(--panel-mid);
+  }
+  [data-event-feed] {
+    .ocs__grid:empty,
+    [data-community-feed] > p { display: none; }
+    > .ocs__btn { justify-self: start; }
+  }
+}
+
+:is(#home, .uesl-gallery) [data-photo-open]:focus-visible,
+#event-calendar .fc :is(a, button):focus-visible {
+  outline: 3px solid var(--pref-accent-color);
+  outline-offset: 3px;
+}

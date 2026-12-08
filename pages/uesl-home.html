@@ -5,168 +5,60 @@ description: Inclusive gaming, esports and technology in San Diego and Imperial 
 permalink: /
 hide_footer: true
 ---
-<style>
-  #main {
-    position: relative;
-    z-index: 1;
-  }
+<section id="home" class="ocs__stack" aria-labelledby="home-heading" data-photo-gallery>
+  <h1 id="home-heading">Unified E-Sports League</h1>
 
-  #home-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-color: var(--bg);
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    pointer-events: none;
-    will-change: transform;
-    animation: home-background-drift 20s ease-in-out infinite;
-  }
+  <div class="ocs__grid cols-2 home-highlights">
+    <section class="ocs__card home-panel" id="next-event-card" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
+      <h2 id="next-event-heading">Upcoming event</h2>
+      <div class="ocs__stack" data-next-card-content hidden>
+        <img class="ocs__image-frame" data-next-card-image alt="" hidden>
+        <h3 data-next-card-title></h3>
+        <p class="ocs__description" data-next-card-description></p>
+        <p class="ocs__caption" data-next-card-details></p>
+        <a class="ocs__btn accent" data-next-card-link>Event details &amp; registration</a>
+      </div>
+      <p class="ocs__description" data-next-card-empty>No upcoming events are scheduled yet.</p>
+    </section>
 
-  @keyframes home-background-drift {
-    0%,
-    100% {
-      transform: scale(1.1) translate3d(-2.5%, -1.5%, 0);
-    }
-    50% {
-      transform: scale(1.18) translate3d(2.5%, 1.5%, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #home-bg {
-      animation: none;
-    }
-  }
-
-  #home-bg::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(7, 12, 22, .35), rgba(7, 12, 22, .82));
-  }
-
-  .home-hero {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1rem, 3vh, 2rem);
-    padding: clamp(1rem, 4vw, 3rem);
-  }
-
-  .home-hero h1 {
-    margin-block: auto;
-    max-width: 12ch;
-    color: #fff;
-    font-size: clamp(2.5rem, 6vw, 5rem);
-    line-height: 1.02;
-    text-shadow: 0 4px 24px rgba(0, 0, 0, .6);
-  }
-
-  .home-explore {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .5rem;
-    width: 100%;
-  }
-
-  .home-explore .ocs__btn {
-    width: 100%;
-    min-height: 44px;
-    padding: .5rem 1rem;
-    font-size: .95rem;
-  }
-
-  .home-upcoming {
-    display: grid;
-    gap: .75rem;
-    align-self: center;
-    width: 100%;
-    max-width: 32rem;
-    max-height: 100%;
-    justify-self: end;
-    overflow: hidden;
-    padding: clamp(1rem, 3vw, 1.75rem);
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ocs-radius);
-    background: rgba(22, 27, 39, .72);
-    background: color-mix(in srgb, var(--panel) 78%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: var(--pref-text-color);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-  }
-
-  .home-upcoming .ocs__module-image {
-    height: clamp(4rem, 14vh, 9rem);
-  }
-
-  @media (max-height: 620px) {
-    .home-upcoming .ocs__module-image {
-      display: none;
-    }
-
-    .home-upcoming {
-      gap: .5rem;
-    }
-  }
-
-  .home-upcoming-title {
-    margin: 0;
-    color: var(--pref-accent-color);
-    font-size: .8rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  @media (min-width: 48rem) {
-    html,
-    body {
-      overflow: hidden;
-    }
-
-    #main {
-      height: calc(100vh - var(--uesl-header-height, 3.875rem));
-      height: calc(100dvh - var(--uesl-header-height, 3.875rem));
-      min-height: 0;
-      padding-block: clamp(.5rem, 1.5vh, 1rem);
-      grid-template-rows: minmax(0, 1fr);
-    }
-
-    #main > #home {
-      height: 100%;
-      min-height: 0;
-    }
-
-    .home-hero {
-      height: 100%;
-      min-height: 0;
-    }
-  }
-</style>
-<section id="home" class="ocs__grid cols-2" aria-label="Home highlights">
-  <div class="ocs__stack home-hero">
-    <h1>Unified E-Sports League</h1>
-    <nav class="home-explore" aria-label="Explore UESL">
-      <a class="ocs__btn" href="{{ '/events/' | relative_url }}">📅 Events</a>
-      <a class="ocs__btn" href="{{ '/gallery/' | relative_url }}">🖼️ Gallery</a>
-      <a class="ocs__btn" href="{{ '/play/' | relative_url }}">🎮 Game Maker</a>
-      <a class="ocs__btn" href="{{ '/contact/' | relative_url }}">✉️ Contact</a>
-    </nav>
+    {% comment %}Start with a different photo from the page background's fallback.{% endcomment %}
+    {% assign home_photos = site.data.uesl_gallery | reverse %}
+    <section class="ocs__card home-panel" aria-labelledby="home-gallery-heading" aria-roledescription="carousel" data-photo-carousel>
+      <h2 id="home-gallery-heading">Community photos</h2>
+      <div data-photo-slide>
+        {% for photo in home_photos limit: 1 %}
+          {% include uesl-photo-row.html photo=photo featured=true priority=true %}
+        {% else %}
+          <p class="ocs__description">No community photos are available yet.</p>
+        {% endfor %}
+      </div>
+      <template data-photo-slides>
+        {% for photo in home_photos offset: 1 %}
+          {% include uesl-photo-row.html photo=photo featured=true %}
+        {% endfor %}
+      </template>
+      <a class="ocs__btn accent" href="{{ '/gallery/' | relative_url }}">View full gallery <span aria-hidden="true">→</span></a>
+    </section>
   </div>
-  <aside id="next-event-card" class="home-upcoming" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
-    <h2 class="home-upcoming-title" id="next-event-heading">Upcoming event</h2>
-    <div class="ocs__stack" data-next-card-content hidden>
-      <img class="ocs__image-frame ocs__module-image" data-next-card-image alt="" loading="lazy" hidden>
-      <h3 data-next-card-title></h3>
-      <p class="ocs__description" data-next-card-description></p>
-      <p class="ocs__caption" data-next-card-details></p>
-      <div><a class="ocs__btn accent" data-next-card-link>Event details &amp; registration</a></div>
-    </div>
-    <p class="ocs__description" data-next-card-empty>No upcoming events are scheduled yet.</p>
-  </aside>
+
+  <nav class="ocs__grid cols-4 home-actions" aria-label="Explore UESL">
+    <a class="ocs__btn ocs__grid-cell" href="{{ '/events/' | relative_url }}">
+      <span class="home-action-icon" aria-hidden="true">📅</span> Events
+    </a>
+    <a class="ocs__btn ocs__grid-cell" href="{{ '/gallery/' | relative_url }}">
+      <span class="home-action-icon" aria-hidden="true">🖼️</span> Gallery
+    </a>
+    <a class="ocs__btn ocs__grid-cell" href="{{ '/play/' | relative_url }}">
+      <span class="home-action-icon" aria-hidden="true">🎮</span> Game Maker
+    </a>
+    <a class="ocs__btn ocs__grid-cell" href="{{ '/contact/' | relative_url }}">
+      <span class="home-action-icon" aria-hidden="true">✉️</span> Contact
+    </a>
+  </nav>
 </section>
 
 <div id="home-bg" aria-hidden="true"></div>
+{% include uesl-photo-viewer.html %}
 <script type="application/json" id="calendar-gallery">{{ site.data.uesl_gallery | jsonify | replace: '<', '\u003c' }}</script>
 <script type="module" src="{{ '/assets/js/uesl-community/next-event.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script type="module" src="{{ '/assets/js/uesl-community/community-gallery.mjs' | relative_url }}"></script>
