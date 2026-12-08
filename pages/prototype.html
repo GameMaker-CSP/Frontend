@@ -4000,6 +4000,7 @@ function mpSendInviteViaChat(friend, room_id) {
       host_name: myName,
       host_uid:  myUid,
       created_at: Date.now(),
+      expires_at: Date.now() + 30 * 60 * 1000,
     }));
   } catch(e) { console.warn('Could not store game snapshot:', e); }
 
@@ -4011,11 +4012,14 @@ function mpSendInviteViaChat(friend, room_id) {
     id: Date.now() + '_mp_' + Math.random().toString(36).slice(2),
     sender_uid:  String(myUid),
     sender_name: myName,
+    recipient_uid: String(friend.uid),
     type:        'game_invite',
     room_id:     room_id,
     game_name:   game.title || 'My Game',
+    status:      'pending',
     text:        `🎮 ${myName} invited you to play "${game.title || 'My Game'}"!`,
     created_at:  new Date().toISOString(),
+    expires_at:  new Date(Date.now() + 30 * 60 * 1000).toISOString(),
   });
   if (msgs.length > 500) msgs = msgs.slice(-500);
   localStorage.setItem(chatKey, JSON.stringify(msgs));
@@ -4027,6 +4031,20 @@ function mpSendInviteViaChat(friend, room_id) {
   const params = new URLSearchParams(location.search);
   const roomId = params.get('room');
   if (!roomId) return;
+  const inviteStatus = params.get('invite_status');
+  const expiresAt = params.get('expires');
+  if (inviteStatus === 'declined' || inviteStatus === 'expired' ||
+      (expiresAt && Date.parse(expiresAt) <= Date.now())) {
+    const bar = document.getElementById('mp-status-bar');
+    const txt = document.getElementById('mp-status-text');
+    if (bar && txt) {
+      txt.textContent = inviteStatus === 'declined'
+        ? 'Invitation declined. Return to UESL Social to choose another game room.'
+        : 'This game invitation expired or is unavailable.';
+      bar.classList.add('show');
+    }
+    return;
+  }
 
   window._mp.roomId = roomId;
   mpStartCoopChannel(roomId); // start BroadcastChannel for same-device co-op
@@ -4060,7 +4078,11 @@ function mpSendInviteViaChat(friend, room_id) {
   let loaded = false;
   try {
     const snap = JSON.parse(localStorage.getItem('uesl_mp_data_' + roomId));
-    if (snap && snap.game_data) {
+    if (snap && snap.expires_at && snap.expires_at <= Date.now()) {
+      const bar = document.getElementById('mp-status-bar');
+      const txt = document.getElementById('mp-status-text');
+      if (bar && txt) { txt.textContent = 'This game invitation expired or is unavailable.'; bar.classList.add('show'); }
+    } else if (snap && snap.game_data) {
       setTimeout(() => loadAndStart(snap.game_data, snap.game_name, snap.host_name), 200);
       loaded = true;
     }
