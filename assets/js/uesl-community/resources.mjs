@@ -5,7 +5,6 @@ import {readAloudButton} from './read-aloud.mjs';
 const $ = id => document.getElementById(id);
 const list = $('resource-list');
 const search = $('resource-search');
-const topics = $('resource-topics');
 const count = $('resource-count');
 const empty = $('resource-empty');
 const admin = $('resource-admin');
@@ -16,7 +15,6 @@ const adminStatus = $('resource-admin-status');
 const api = pythonURI + '/api/resources';
 
 let categories = JSON.parse($('resource-fallback').textContent);
-let topic = new URL(location.href).searchParams.get('topic') || '';
 let isAdmin = false;
 let editing = null;
 
@@ -47,21 +45,7 @@ function title(category) {
   return (category.icon ? category.icon + ' ' : '') + category.category;
 }
 
-function renderTopics() {
-  const choices = [{id: '', label: 'All topics'}, ...categories.map(category => ({id: String(category.id), label: title(category)}))];
-  if (topic && !choices.some(choice => choice.id === topic)) topic = '';
-  topics.replaceChildren(...choices.map(choice => {
-    const pressed = choice.id === topic;
-    const element = button(choice.label, () => {
-      topic = choice.id;
-      const url = new URL(location.href);
-      if (topic) url.searchParams.set('topic', topic); else url.searchParams.delete('topic');
-      history.replaceState(history.state, '', url);
-      render();
-    }, 'ocs__btn' + (pressed ? ' fill' : ''));
-    element.setAttribute('aria-pressed', String(pressed));
-    return element;
-  }));
+function renderTopicNames() {
   $('resource-topic-names').replaceChildren(...categories.map(category => new Option(category.category)));
 }
 
@@ -71,7 +55,6 @@ function itemRow(category, item) {
   const name = href ? node('a', item.title) : node('strong', item.title);
   if (href) name.href = href;
   row.append(name);
-  if (item.description) row.append(node('span', item.description, 'ocs__caption'));
   if (isAdmin) {
     const tools = node('div', '', 'ocs__links');
     tools.append(
@@ -92,7 +75,6 @@ function topicEditor(card, category) {
     return wrap;
   };
   editor.append(field('Topic name', 'category', category.category, 120),
-    field('Topic description', 'description', category.description, 400),
     field('Icon (one emoji)', 'icon', category.icon, 16));
   const actions = node('div', '', 'ocs__links');
   actions.append(node('button', 'Save topic', 'ocs__btn fill'), button('Cancel', () => render()));
@@ -113,7 +95,6 @@ function card(category) {
   const heading = node('h2', title(category));
   heading.id = headingId;
   section.append(heading);
-  if (category.description) section.append(node('p', category.description, 'ocs__description'));
   const items = node('ul', '', 'ocs__stack');
   items.append(...category.items.map(item => itemRow(category, item)));
   section.append(items);
@@ -149,8 +130,8 @@ function placeInColumns(cards) {
 }
 
 function render() {
-  renderTopics();
-  const shown = filterResources(categories, search.value, topic);
+  renderTopicNames();
+  const shown = filterResources(categories, search.value);
   placeInColumns(shown.map(card));
   empty.hidden = shown.length > 0;
   const total = countItems(shown);
@@ -170,7 +151,6 @@ function startEdit(category, item) {
   form.elements.category.value = category.category;
   form.elements.title.value = item.title;
   form.elements.url.value = item.url;
-  form.elements.description.value = item.description || '';
   saveButton.textContent = 'Save changes';
   cancelButton.hidden = false;
   $('resource-admin-heading').textContent = `Edit "${item.title}"`;
@@ -208,7 +188,7 @@ form.addEventListener('submit', async event => {
 cancelButton.addEventListener('click', () => { resetForm(); adminStatus.textContent = ''; });
 search.addEventListener('input', render);
 for (const query of [tablet, wide]) query.addEventListener('change', render);
-$('resource-clear').addEventListener('click', () => { search.value = ''; topic = ''; render(); search.focus(); });
+$('resource-clear').addEventListener('click', () => { search.value = ''; render(); search.focus(); });
 
 render();
 

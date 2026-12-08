@@ -65,7 +65,7 @@
   },
   {
     "id": -3,
-    "category": "Coding with a screen reader or low vision",
+    "category": "Screen readers and low vision",
     "icon": "🔊",
     "description": "Tools made to work with speech, braille and magnification.",
     "items": [
@@ -92,12 +92,6 @@
         "title": "VS Code accessibility",
         "url": "https://code.visualstudio.com/docs/configure/accessibility/accessibility",
         "description": "How to use the VS Code editor with a screen reader, zoom and keyboard only."
-      },
-      {
-        "id": -205,
-        "title": "Swift Playgrounds",
-        "url": "https://www.apple.com/swift/playgrounds/",
-        "description": "Learn to code on iPad or Mac, and it works with VoiceOver."
       }
     ]
   },
@@ -220,6 +214,12 @@
         "title": "Bootstrap",
         "url": "https://www.bootstrapworld.org/",
         "description": "Free coding lessons that connect to math, with accessible versions."
+      },
+      {
+        "id": -604,
+        "title": "Swift Playgrounds",
+        "url": "https://www.apple.com/swift/playgrounds/",
+        "description": "Learn to code on iPad or Mac, and it works with VoiceOver."
       }
     ]
   }
