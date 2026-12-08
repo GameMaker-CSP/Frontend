@@ -37,8 +37,8 @@ test('only web addresses and pages on this site become links', () => {
   assert.equal(safeHref('//evil.example'), null);
 });
 
-test('read to me says the topic name and every resource name', () => {
+test('read to me says the topic, each resource and what it is for', () => {
   const text = spokenTopic({category: 'Games', description: 'Make games.', items: [
-    {title: 'Scratch', description: 'Blocks'}, {title: 'GDevelop', description: ''}]});
-  assert.equal(text, 'Games. Scratch. GDevelop.');
+    {title: 'Scratch', description: 'Snap blocks together.'}, {title: 'GDevelop', description: ''}]});
+  assert.equal(text, 'Games. Scratch. Snap blocks together. GDevelop.');
 });

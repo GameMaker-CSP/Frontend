@@ -29,5 +29,6 @@ export function safeHref(url, baseurl = '') {
 
 // What "Read to me" says for one topic card.
 export function spokenTopic(category) {
-  return [category.category + '.', ...category.items.map(item => item.title + '.')].join(' ');
+  const said = item => item.description ? `${item.title}. ${item.description}` : `${item.title}.`;
+  return [category.category + '.', ...category.items.map(said)].join(' ');
 }

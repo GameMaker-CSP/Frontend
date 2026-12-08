@@ -9,7 +9,7 @@ permalink: /resources/
 <section class="ocs__stack" aria-labelledby="resources-heading">
   <header class="ocs__stack">
     <h1 class="ocs__section-title" id="resources-heading">Coding resources</h1>
-    <p class="ocs__description">Free coding tools for people with disabilities.</p>
+    <p class="ocs__description">Free coding tools for people with disabilities. Each link says what it's for.</p>
     <label class="ocs__field" for="resource-search">Search resources
       <input class="ocs__input" type="search" id="resource-search" placeholder="Try: blocks, games, screen reader" autocomplete="off">
     </label>
@@ -29,6 +29,9 @@ permalink: /resources/
         </label>
         <label class="ocs__field">Link (https://… or a page here, like /play/)
           <input class="ocs__input" name="url" maxlength="500" required>
+        </label>
+        <label class="ocs__field">What it's for (one short sentence)
+          <input class="ocs__input" name="description" maxlength="120" placeholder="Make 2D games without typing code.">
         </label>
         <label class="ocs__field">Topic icon (optional, one emoji)
           <input class="ocs__input" name="icon" maxlength="16">
@@ -51,7 +54,7 @@ permalink: /resources/
   <noscript>
     <ul>
       {% for topic in site.data.uesl_resources %}{% for item in topic.items %}
-      <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a> ({{ topic.category }})</li>
+      <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a>: {{ item.description }} ({{ topic.category }})</li>
       {% endfor %}{% endfor %}
     </ul>
   </noscript>

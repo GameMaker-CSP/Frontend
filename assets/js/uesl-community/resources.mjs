@@ -50,11 +50,12 @@ function renderTopicNames() {
 }
 
 function itemRow(category, item) {
-  const row = node('li', '', 'ocs__stack');
+  const row = node('li');
   const href = safeHref(item.url, baseurl);
   const name = href ? node('a', item.title) : node('strong', item.title);
   if (href) name.href = href;
   row.append(name);
+  if (item.description) row.append(node('div', item.description, 'ocs__caption'));
   if (isAdmin) {
     const tools = node('div', '', 'ocs__links');
     tools.append(
@@ -151,6 +152,7 @@ function startEdit(category, item) {
   form.elements.category.value = category.category;
   form.elements.title.value = item.title;
   form.elements.url.value = item.url;
+  form.elements.description.value = item.description || '';
   saveButton.textContent = 'Save changes';
   cancelButton.hidden = false;
   $('resource-admin-heading').textContent = `Edit "${item.title}"`;
