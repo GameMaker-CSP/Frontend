@@ -327,16 +327,25 @@
       if (msg.type === 'image' && msg.image) {
         contentHtml = `<img class="msg-img ocs__image-frame" src="${esc(msg.image)}" alt="photo">`;
       } else if (msg.type === 'game_invite' && msg.room_id) {
-        const gmUrl = (window.baseurl || '') + '/play/?room=' + encodeURIComponent(msg.room_id) + '#game-builder';
+        const status = msg.status === 'declined' ? 'declined'
+          : (msg.expires_at && Date.parse(msg.expires_at) <= Date.now() ? 'expired' : (msg.status || 'pending'));
+        const params = new URLSearchParams({ room: msg.room_id, invite_status: status });
+        if (msg.expires_at) params.set('expires', msg.expires_at);
+        if (msg.id) params.set('invite', msg.id);
+        const gmUrl = (window.baseurl || '') + '/play/?' + params.toString() + '#game-builder';
         const isMineInvite = String(msg.sender_uid) === String(myUid);
         contentHtml = `
           <div>
             <div>🎮</div>
             <div>Game Invite</div>
             <div>${esc(msg.game_name || 'A Game')}</div>
-            ${isMineInvite
+            ${status === 'declined'
+              ? `<div>Invitation declined</div>`
+              : status === 'expired'
+                ? `<div>Invitation expired</div>`
+                : isMineInvite
               ? `<div>Waiting for friend to join…</div>`
-              : `<a class="ocs__btn accent" href="${gmUrl}" target="_blank">▶ Join Game</a>`
+              : `<div class="ocs__links"><a class="ocs__btn accent" href="${gmUrl}" target="_blank">▶ Join Game</a><button class="ocs__btn" type="button" data-decline-invite="${esc(msg.id || '')}">Decline</button></div>`
             }
           </div>`;
       } else {
@@ -353,6 +362,18 @@
         row.querySelector('.msg-img').addEventListener('click', () => {
           document.getElementById('img-lightbox-img').src = msg.image;
           document.getElementById('img-lightbox').showModal();
+        });
+      }
+      const declineButton = row.querySelector('[data-decline-invite]');
+      if (declineButton) {
+        declineButton.addEventListener('click', () => {
+          const chatKeyName = chatKey(myUid, activeFriend.uid);
+          let messages = [];
+          try { messages = JSON.parse(localStorage.getItem(chatKeyName)) || []; } catch(e) {}
+          const changed = messages.map(item => item.id === msg.id ? {...item, status: 'declined'} : item);
+          localStorage.setItem(chatKeyName, JSON.stringify(changed));
+          appendMessage({...msg, status: 'declined'});
+          row.remove();
         });
       }
       chatMsgs.appendChild(row);
@@ -843,7 +864,12 @@
         return;
       }
       const inv = _pendingInvites[0];
-      const gmUrl = (window.baseurl || '') + '/play/?room=' + encodeURIComponent(inv.room_id) + '#game-builder';
+      const status = inv.status === 'declined' ? 'declined'
+        : (inv.expires_at && Date.parse(inv.expires_at) <= Date.now() ? 'expired' : 'pending');
+      const params = new URLSearchParams({ room: inv.room_id, invite_status: status });
+      if (inv.expires_at) params.set('expires', inv.expires_at);
+      if (inv.id) params.set('invite', inv.id);
+      const gmUrl = (window.baseurl || '') + '/play/?' + params.toString() + '#game-builder';
       document.getElementById('it-title').textContent = `${inv.sender_name || 'A friend'} wants to play with you!`;
       document.getElementById('it-sub').innerHTML    = `<strong>${esc(inv.game_name || 'A Game')}</strong> — join now before the invite expires`;
       document.getElementById('it-join-btn').href    = gmUrl;
@@ -857,6 +883,14 @@
         const inv = _pendingInvites.shift();
         _seenInvites.add(inv.id);
         _saveSeenInvites();
+        const friends = (() => { try { return JSON.parse(localStorage.getItem(`uesl_friends_v1_${myUid}`)) || []; } catch(e) { return []; } })();
+        const friend = friends.find(f => String(f.uid) === String(inv.sender_uid));
+        if (friend) {
+          const key = chatKey(myUid, friend.uid);
+          let messages = [];
+          try { messages = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+          localStorage.setItem(key, JSON.stringify(messages.map(item => item.id === inv.id ? {...item, status: 'declined'} : item)));
+        }
       }
       inviteToast.close();
       setTimeout(() => {
@@ -870,6 +904,14 @@
         const inv = _pendingInvites.shift();
         _seenInvites.add(inv.id);
         _saveSeenInvites();
+        const friends = (() => { try { return JSON.parse(localStorage.getItem(`uesl_friends_v1_${myUid}`)) || []; } catch(e) { return []; } })();
+        const friend = friends.find(f => String(f.uid) === String(inv.sender_uid));
+        if (friend) {
+          const key = chatKey(myUid, friend.uid);
+          let messages = [];
+          try { messages = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+          localStorage.setItem(key, JSON.stringify(messages.map(item => item.id === inv.id ? {...item, status: 'accepted'} : item)));
+        }
       }
       inviteToast.close();
       if (!_pendingInvites.length) inviteNavBtn.classList.remove('accent');
@@ -883,6 +925,8 @@
         msgs.forEach(m => {
           if (m.type !== 'game_invite') return;
           if (String(m.sender_uid) === String(myUid)) return; // sent by me
+          if (m.status === 'declined' || m.status === 'accepted') return;
+          if (m.expires_at && Date.parse(m.expires_at) <= Date.now()) return;
           if (_seenInvites.has(m.id)) return; // already seen
           if (_pendingInvites.find(p => p.id === m.id)) return; // already queued
           _pendingInvites.push(m);

@@ -16,6 +16,14 @@ permalink: /events/detail/
       <span class="ocs__badge" id="event-place"></span>
     </div>
     <p id="event-description" class="ocs__description"></p>
+    <section id="event-session" class="ocs__callout ocs__stack" hidden>
+      <h2 id="event-session-heading">Online gathering</h2>
+      <p id="event-session-status" role="status"></p>
+      <div class="ocs__links">
+        <a id="event-session-action" class="ocs__btn accent" hidden>Join online session</a>
+        <a id="event-session-alternative" class="ocs__btn" href="{{ '/events/' | relative_url }}">View gathering details</a>
+      </div>
+    </section>
     <ul class="ocs__links">
       <li><a class="ocs__btn fill" id="event-inquire" href="{{ '/contact/?topic=event' | relative_url }}">Ask the team about attending</a></li>
       <li><a class="ocs__btn" href="#event-photos">Photos</a></li>

@@ -3,6 +3,7 @@ import { mountPhotoViewer, photoFigure } from './photo-gallery.mjs';
 import { mountRsvp } from './member-events.mjs';
 import { communityRequest } from './community.mjs';
 import { mountDiscussion } from './event-discussion.mjs';
+import { baseurl } from '../api/config.js';
 
 const $ = id => document.getElementById(id);
 const eventId = new URLSearchParams(location.search).get('event');
@@ -63,6 +64,29 @@ async function loadEvent() {
     $('event-description').textContent = event.description;
     $('event-cancelled').hidden = event.state !== 'cancelled';
     $('event-inquire').hidden = event.state === 'cancelled';
+    const sessionType = String(event.session_type || event.modality || event.format || event.location_type || '').toLowerCase();
+    const online = ['online', 'virtual', 'hybrid'].includes(sessionType) ||
+      !!(event.room_url || event.session_url || event.room_id);
+    const sessionLink = event.room_url || event.session_url ||
+      (event.room_id ? `${baseurl}/play/?room=${encodeURIComponent(event.room_id)}#game-builder` : '');
+    const sessionEnds = event.session_ends_at_utc || event.ends_at_utc;
+    const expired = sessionEnds ? new Date(sessionEnds).getTime() <= Date.now() : false;
+    $('event-session').hidden = false;
+    $('event-session-heading').textContent = online ? 'Online gathering' : 'Gathering session';
+    if (sessionLink && !expired && event.state !== 'cancelled') {
+      $('event-session-status').textContent = 'This gathering has a joinable online session.';
+      $('event-session-action').href = sessionLink;
+      $('event-session-action').hidden = false;
+      $('event-session-alternative').hidden = true;
+    } else if (expired) {
+      $('event-session-status').textContent = 'The online session has expired. See the event details for the next gathering.';
+      $('event-session-action').hidden = true;
+      $('event-session-alternative').hidden = false;
+    } else {
+      $('event-session-status').textContent = 'This gathering is in person or unavailable. Join instructions will be added by the event team.';
+      $('event-session-action').hidden = true;
+      $('event-session-alternative').hidden = false;
+    }
     $('event-load').textContent = '';
     $('event-info').hidden = false;
     $('event-content').hidden = false;
