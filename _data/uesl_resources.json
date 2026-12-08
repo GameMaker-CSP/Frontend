@@ -1,0 +1,226 @@
+[
+  {
+    "id": -1,
+    "category": "Start with blocks",
+    "icon": "🧩",
+    "description": "Drag and drop code blocks. Very little reading or typing.",
+    "items": [
+      {
+        "id": -1,
+        "title": "Scratch",
+        "url": "https://scratch.mit.edu/",
+        "description": "Make stories, games and animations by snapping blocks together."
+      },
+      {
+        "id": -2,
+        "title": "ScratchJr",
+        "url": "https://www.scratchjr.org/",
+        "description": "A simpler Scratch for tablets that uses pictures instead of words."
+      },
+      {
+        "id": -3,
+        "title": "Blockly Games",
+        "url": "https://blockly.games/",
+        "description": "Short puzzle games that teach coding one step at a time."
+      },
+      {
+        "id": -4,
+        "title": "Code.org courses",
+        "url": "https://code.org/",
+        "description": "Free lessons with videos, and puzzles you can do at your own pace."
+      }
+    ]
+  },
+  {
+    "id": -2,
+    "category": "Make your own games",
+    "icon": "🎮",
+    "description": "Build a game you can play with friends.",
+    "items": [
+      {
+        "id": -101,
+        "title": "UESL Game Maker",
+        "url": "/play/",
+        "description": "Our own game builder. Change a level, press play and see it work."
+      },
+      {
+        "id": -102,
+        "title": "MakeCode Arcade",
+        "url": "https://arcade.makecode.com/",
+        "description": "Build retro arcade games with blocks or text, and play them in the browser."
+      },
+      {
+        "id": -103,
+        "title": "GDevelop",
+        "url": "https://gdevelop.io/",
+        "description": "Make 2D games with events instead of typing code."
+      },
+      {
+        "id": -104,
+        "title": "Minecraft Education",
+        "url": "https://education.minecraft.net/",
+        "description": "Code inside Minecraft with blocks or Python."
+      }
+    ]
+  },
+  {
+    "id": -3,
+    "category": "Coding with a screen reader or low vision",
+    "icon": "🔊",
+    "description": "Tools made to work with speech, braille and magnification.",
+    "items": [
+      {
+        "id": -201,
+        "title": "Quorum",
+        "url": "https://quorumlanguage.com/",
+        "description": "A programming language designed to work well with screen readers."
+      },
+      {
+        "id": -202,
+        "title": "Code Jumper",
+        "url": "https://www.aph.org/product/code-jumper/",
+        "description": "A hands-on coding kit you build with your hands, made for blind and low-vision learners."
+      },
+      {
+        "id": -203,
+        "title": "NVDA screen reader",
+        "url": "https://www.nvaccess.org/",
+        "description": "A free screen reader for Windows that many blind programmers use."
+      },
+      {
+        "id": -204,
+        "title": "VS Code accessibility",
+        "url": "https://code.visualstudio.com/docs/configure/accessibility/accessibility",
+        "description": "How to use the VS Code editor with a screen reader, zoom and keyboard only."
+      },
+      {
+        "id": -205,
+        "title": "Swift Playgrounds",
+        "url": "https://www.apple.com/swift/playgrounds/",
+        "description": "Learn to code on iPad or Mac, and it works with VoiceOver."
+      }
+    ]
+  },
+  {
+    "id": -4,
+    "category": "Learn at your own pace",
+    "icon": "🐢",
+    "description": "Videos and lessons you can pause, repeat and come back to.",
+    "items": [
+      {
+        "id": -301,
+        "title": "Khan Academy computing",
+        "url": "https://www.khanacademy.org/computing",
+        "description": "Short videos and practice for coding and computer science."
+      },
+      {
+        "id": -302,
+        "title": "Hour of Code",
+        "url": "https://hourofcode.com/",
+        "description": "One-hour coding activities to try, including many without reading."
+      },
+      {
+        "id": -303,
+        "title": "Teachable Machine",
+        "url": "https://teachablemachine.withgoogle.com/",
+        "description": "Teach a computer to recognize pictures or sounds without writing code."
+      },
+      {
+        "id": -304,
+        "title": "freeCodeCamp",
+        "url": "https://www.freecodecamp.org/",
+        "description": "Free step-by-step lessons for building websites."
+      }
+    ]
+  },
+  {
+    "id": -5,
+    "category": "Help with reading and focus",
+    "icon": "📖",
+    "description": "Settings and tools that make text easier to read.",
+    "items": [
+      {
+        "id": -401,
+        "title": "UESL accessibility settings",
+        "url": "/profile",
+        "description": "Change text size and colors, and turn on read-aloud for this site."
+      },
+      {
+        "id": -402,
+        "title": "OpenDyslexic font",
+        "url": "https://opendyslexic.org/",
+        "description": "A free font that some people with dyslexia find easier to read."
+      },
+      {
+        "id": -403,
+        "title": "VoiceOver on Mac",
+        "url": "https://support.apple.com/guide/voiceover/welcome/mac",
+        "description": "Apple's guide to the built-in Mac screen reader."
+      },
+      {
+        "id": -404,
+        "title": "Apple accessibility features",
+        "url": "https://www.apple.com/accessibility/",
+        "description": "Built-in tools on iPhone, iPad and Mac for vision, hearing, movement and learning."
+      }
+    ]
+  },
+  {
+    "id": -6,
+    "category": "Programs and support",
+    "icon": "🤝",
+    "description": "Groups that help people with disabilities learn computing.",
+    "items": [
+      {
+        "id": -501,
+        "title": "AccessComputing",
+        "url": "https://www.washington.edu/accesscomputing/",
+        "description": "University of Washington program that helps students with disabilities succeed in computing."
+      },
+      {
+        "id": -502,
+        "title": "DO-IT",
+        "url": "https://www.washington.edu/doit/",
+        "description": "Programs, mentoring and guides for students with disabilities."
+      },
+      {
+        "id": -503,
+        "title": "AccessCSforAll",
+        "url": "https://www.washington.edu/accesscomputing/accesscsforall",
+        "description": "Coding tools and lessons that work for students with disabilities."
+      },
+      {
+        "id": -504,
+        "title": "Code.org accessibility",
+        "url": "https://code.org/accessibility",
+        "description": "How Code.org lessons work with assistive technology."
+      }
+    ]
+  },
+  {
+    "id": -7,
+    "category": "For families and teachers",
+    "icon": "🧑‍🏫",
+    "description": "Guides for helping someone you support learn to code.",
+    "items": [
+      {
+        "id": -601,
+        "title": "How people with disabilities use the web",
+        "url": "https://www.w3.org/WAI/people-use-web/",
+        "description": "Short stories that show how different people use computers."
+      },
+      {
+        "id": -602,
+        "title": "Making content usable for cognitive disabilities",
+        "url": "https://www.w3.org/TR/coga-usable/",
+        "description": "W3C guidance for making apps clear for people with learning and cognitive disabilities."
+      },
+      {
+        "id": -603,
+        "title": "Bootstrap",
+        "url": "https://www.bootstrapworld.org/",
+        "description": "Free coding lessons that connect to math, with accessible versions."
+      }
+    ]
+  }
+]

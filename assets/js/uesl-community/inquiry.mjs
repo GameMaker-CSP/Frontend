@@ -23,6 +23,8 @@ if (typeof document !== 'undefined') {
   form.classList.remove('ocs__hidden');
   const topic = new URLSearchParams(window.location.search).get('topic');
   if (Object.hasOwn(topics, topic)) form.elements.topic.value = topic;
+  const eventName = new URLSearchParams(window.location.search).get('event')?.trim().slice(0, 180);
+  if (eventName && !form.elements.message.value) form.elements.message.value = `I have a question about ${eventName}.`;
   form.addEventListener('input', () => {
     result.classList.add('ocs__hidden');
     status.textContent = '';

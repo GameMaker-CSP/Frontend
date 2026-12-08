@@ -1,5 +1,6 @@
 import {nextGatherings} from './calendar-model.mjs';
-import {eventLink, photoURL, request, timestamp} from './event-api.mjs';
+import {eventLink, photoURL, timestamp} from './event-api.mjs';
+import {communityRequest} from './community.mjs';
 
 const banner = document.getElementById('next-gathering');
 const card = document.getElementById('next-event-card');
@@ -79,7 +80,8 @@ async function refresh() {
   const run = ++generation;
   render();
   try {
-    const result = await request('?upcoming=true&limit=2');
+    // Include cancelled events so a cancellation also hides the published file copy.
+    const result = await communityRequest('/events?from=' + encodeURIComponent(new Date().toISOString()));
     if (run !== generation) return;
     live = result;
     render();

@@ -1,0 +1,72 @@
+---
+layout: uesl
+nav_title: Resources
+title: Coding resources
+description: Free coding tools and lessons picked for people with disabilities, organized by topic.
+permalink: /resources/
+---
+<!-- Anyone can browse the resources. Admins see tools to add, edit, reorder and remove them; the server checks the role. -->
+<section class="ocs__stack" aria-labelledby="resources-heading">
+  <header class="ocs__stack">
+    <h1 class="ocs__section-title" id="resources-heading">Coding resources</h1>
+    <p class="ocs__description">Free tools and lessons for learning to code, picked for people with disabilities. Pick a topic, or search for what you need.</p>
+    <label class="ocs__field" for="resource-search">Search resources
+      <input class="ocs__input" type="search" id="resource-search" placeholder="Try: blocks, games, screen reader" autocomplete="off">
+    </label>
+    <div class="ocs__links" role="group" aria-label="Choose a topic" id="resource-topics"></div>
+    <p class="ocs__caption" id="resource-count" role="status" aria-live="polite"></p>
+  </header>
+
+  <section id="resource-admin" class="ocs__card ocs__stack" aria-labelledby="resource-admin-heading" hidden>
+    <h2 class="ocs__section-title" id="resource-admin-heading">Add a resource</h2>
+    <p class="ocs__description">Only admins can see this. Type a topic that already exists to add to it, or a new name to start a new topic.</p>
+    <form id="resource-form" class="ocs__stack">
+      <div class="ocs__grid cols-2">
+        <label class="ocs__field">Topic
+          <input class="ocs__input" name="category" list="resource-topic-names" maxlength="120" required>
+        </label>
+        <label class="ocs__field">Name of the resource
+          <input class="ocs__input" name="title" maxlength="160" required>
+        </label>
+        <label class="ocs__field">Link (https://… or a page here, like /play/)
+          <input class="ocs__input" name="url" maxlength="500" required>
+        </label>
+        <label class="ocs__field">Short description (plain words)
+          <input class="ocs__input" name="description" maxlength="400">
+        </label>
+      </div>
+      <details id="resource-new-topic">
+        <summary>New topic details (optional)</summary>
+        <div class="ocs__grid cols-2">
+          <label class="ocs__field">Topic description
+            <input class="ocs__input" name="category_description" maxlength="400">
+          </label>
+          <label class="ocs__field">Topic icon (one emoji)
+            <input class="ocs__input" name="icon" maxlength="16">
+          </label>
+        </div>
+      </details>
+      <datalist id="resource-topic-names"></datalist>
+      <div class="ocs__links">
+        <button class="ocs__btn fill" type="submit" id="resource-save">Add resource</button>
+        <button class="ocs__btn" type="button" id="resource-cancel" hidden>Cancel editing</button>
+      </div>
+      <p id="resource-admin-status" role="status"></p>
+    </form>
+  </section>
+
+  <div id="resource-list" class="ocs__grid cols-3"></div>
+  <div id="resource-empty" class="ocs__callout ocs__stack" hidden>
+    <p><strong>Nothing matches that search.</strong></p>
+    <div><button class="ocs__btn" type="button" id="resource-clear">Show all resources</button></div>
+  </div>
+  <noscript>
+    <ul>
+      {% for topic in site.data.uesl_resources %}{% for item in topic.items %}
+      <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a> ({{ topic.category }})</li>
+      {% endfor %}{% endfor %}
+    </ul>
+  </noscript>
+</section>
+<script type="application/json" id="resource-fallback">{{ site.data.uesl_resources | jsonify | replace: '<', '<' }}</script>
+<script type="module" src="{{ '/assets/js/uesl-community/resources.mjs' | relative_url }}"></script>

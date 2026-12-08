@@ -10,10 +10,21 @@ permalink: /events/
 <section id="event-calendar" class="ocs__stack" aria-labelledby="events-heading">
   <h1 id="events-heading" class="ocs__section-title">Community events</h1>
   {% include uesl-next-event.html %}
-  <div class="ocs__links" role="group" aria-label="Event view">
-    <button type="button" class="ocs__btn accent" id="view-events" data-event-view="events" aria-pressed="true">Event View</button>
+  <div class="ocs__links" role="group" aria-label="How to show events">
+    <button type="button" class="ocs__btn" id="view-easy" data-event-view="easy" aria-pressed="false">⭐ Easy View</button>
+    <button type="button" class="ocs__btn fill" id="view-events" data-event-view="events" aria-pressed="true">Event View</button>
     <button type="button" class="ocs__btn" id="view-calendar" data-event-view="calendar" aria-pressed="false">Calendar View</button>
   </div>
+  <section id="easy-view" class="ocs__stack ocs__hidden" aria-labelledby="easy-heading" hidden>
+    <h2 id="easy-heading">Coming up next</h2>
+    <p class="ocs__description">The next events, in plain words. Press “Read to me” to hear an event out loud.</p>
+    <div id="easy-events" class="ocs__stack"></div>
+    <div id="easy-events-empty" class="ocs__callout ocs__stack" hidden>
+      <p><strong>There are no events on the calendar right now.</strong></p>
+      <p>Ask the UESL team when the next one is.</p>
+      <div><a class="ocs__btn fill" href="{{ '/contact/?topic=event' | relative_url }}">❓ Ask UESL</a></div>
+    </div>
+  </section>
   <div id="calendar-view" class="ocs__grid sidebar-layout ocs__hidden" hidden>
     <aside class="ocs__card" aria-labelledby="event-filter-heading">
       <h2 id="event-filter-heading">Find events</h2>

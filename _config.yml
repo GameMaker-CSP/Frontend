@@ -124,6 +124,7 @@ minima:
     - pages/uesl-home.html
     - pages/uesl-events.html
     - pages/uesl-gallery.html
+    - pages/uesl-resources.html
     - pages/uesl-play.html
     - pages/uesl-contact.html
 

@@ -1,6 +1,8 @@
 import {communityRequest} from './community.mjs';
 import {eventLink, node, timestamp, photoURL} from './event-api.mjs';
-import {calendarEvent, localDay, monthIsValid, reportEvent} from './calendar-model.mjs';
+import {buildEventList, calendarEvent, eventCalendarFile, localDay, monthIsValid, reportEvent} from './calendar-model.mjs';
+import {readAloudButton} from './read-aloud.mjs';
+import {baseurl} from '../api/config.js';
 
 const data = id => JSON.parse(document.getElementById(id).textContent);
 const reports = data('published-event-reports');
@@ -68,10 +70,11 @@ const upcomingEmpty = document.getElementById('upcoming-events-empty');
 const pastEmpty = document.getElementById('past-events-empty');
 const count = document.getElementById('event-count');
 const more = document.getElementById('events-more');
-let rows = reportRows;
+let rows = buildEventList(reportRows, Date.now(), 'full');
 let visibleLimit = 6;
 let generation = 0;
-let activeView = query.get('view') === 'calendar' ? 'calendar' : 'events';
+const savedView = () => { try { return localStorage.getItem('uesl-events-view'); } catch { return null; } };
+let activeView = ['calendar','easy'].includes(query.get('view')) ? query.get('view') : savedView() === 'easy' ? 'easy' : 'events';
 
 function matches(event) {
   const term = search.value.trim().toLowerCase();
@@ -113,6 +116,73 @@ function card(event, index) {
   item.append(meta,heading,details,node('p',event.description,'ocs__description'),link);
   return item;
 }
+// ---- Easy view: at most 3 upcoming events, plain words, big buttons, read aloud ----
+const easyList = document.getElementById('easy-events');
+const easyEmpty = document.getElementById('easy-events-empty');
+function photoFor(event) {
+  const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
+  if (photo) return {src: photo.image + '?format=750w', alt: photo.alt};
+  if (event.cover_photo_id) return {src: photoURL('/api/events/' + event.id + '/photos/' + event.cover_photo_id + '/thumb'), alt: event.title + ' photo'};
+  return null;
+}
+function spokenEvent(event) {
+  return [event.title + '.', event.when.replace(' · in ', '. In ').replace(' · ', '. ') + '.', 'At ' + event.location + '.', event.description || ''].join(' ');
+}
+function saveCalendarFile(event) {
+  const file = new Blob([eventCalendarFile(event)], {type: 'text/calendar'});
+  const link = node('a');
+  link.href = URL.createObjectURL(file);
+  link.download = event.title.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.ics';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+function easyCard(event) {
+  const item = node('article','','ocs__card ocs__stack');
+  const headingId = 'easy-' + event.id;
+  item.setAttribute('aria-labelledby', headingId);
+  const photo = photoFor(event);
+  if (photo) {
+    const image = node('img','','ocs__image-frame');
+    Object.assign(image, {src: photo.src, alt: photo.alt, loading: 'lazy'});
+    item.append(image);
+  }
+  const heading = node('h3', event.title);
+  heading.id = headingId;
+  const when = node('p');
+  when.append(node('strong', '📅 ' + event.when));
+  const where = node('p');
+  where.append(node('strong', '📍 ' + event.location));
+  item.append(heading, when, where);
+  if (event.description) item.append(node('p', event.description, 'ocs__description'));
+  const main = node('div','','ocs__links');
+  const more = node('a', event.source ? 'Read more on UESL’s site' : 'See this event', 'ocs__btn accent');
+  more.href = url(event);
+  main.append(readAloudButton(() => spokenEvent(event), '🔊 Read to me', 'ocs__btn fill'), more);
+  const ready = node('section','','ocs__stack');
+  const readyHeading = node('h4', 'Get ready');
+  const tools = node('div','','ocs__links');
+  const directions = node('a', '🗺️ Directions', 'ocs__btn');
+  directions.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(event.location);
+  directions.setAttribute('aria-label', 'Directions to ' + event.location);
+  const calendarButton = node('button', '📅 Add to my calendar', 'ocs__btn');
+  calendarButton.type = 'button';
+  calendarButton.setAttribute('aria-label', 'Add ' + event.title + ' to my calendar');
+  calendarButton.addEventListener('click', () => saveCalendarFile(event));
+  const ask = node('a', '❓ Ask about this event', 'ocs__btn');
+  ask.href = `${baseurl}/contact/?topic=event&event=${encodeURIComponent(event.title)}`;
+  tools.append(directions, calendarButton, ask);
+  ready.append(readyHeading, tools);
+  item.append(main, ready);
+  return item;
+}
+function renderEasy() {
+  const events = buildEventList(rows, Date.now(), 'easy');
+  easyList.replaceChildren(...events.map(easyCard));
+  easyEmpty.hidden = events.length > 0;
+}
+
 function renderCards() {
   const today = localDay(Date.now());
   const visible = rows.filter(matches);
@@ -130,13 +200,14 @@ function renderCards() {
 function refresh() {
   calendar.refetchEvents();
   renderCards();
+  renderEasy();
 }
 async function load() {
   const current = ++generation;
   try {
     const data = await fetchEvents({});
     if (current !== generation) return;
-    rows = [...reportRows,...data.map(calendarEvent)];
+    rows = buildEventList([...reportRows,...data.map(calendarEvent)], Date.now(), 'full');
     errorBox.hidden = true;
   } catch {
     if (current !== generation) return;
@@ -169,26 +240,30 @@ const calendar = new FullCalendar.Calendar(document.getElementById('uesl-calenda
 });
 const calendarView = document.getElementById('calendar-view');
 const eventsView = document.getElementById('events-view');
+const easyView = document.getElementById('easy-view');
 const viewButtons = [...document.querySelectorAll('[data-event-view]')];
 function setView(view) {
   activeView = view;
   const showCalendar = view === 'calendar';
-  calendarView.hidden = !showCalendar;
-  calendarView.classList.toggle('ocs__hidden', !showCalendar);
-  eventsView.hidden = showCalendar;
-  eventsView.classList.toggle('ocs__hidden', showCalendar);
+  for (const [section, shown] of [[calendarView, showCalendar], [eventsView, view === 'events'], [easyView, view === 'easy']]) {
+    section.hidden = !shown;
+    section.classList.toggle('ocs__hidden', !shown);
+  }
   for (const button of viewButtons) {
     const active = button.dataset.eventView === view;
-    button.classList.toggle('accent', active);
+    button.classList.toggle('fill', active);
     button.setAttribute('aria-pressed', String(active));
   }
   const url = new URL(location.href);
-  if (showCalendar) url.searchParams.set('view', 'calendar');
-  else for (const key of ['view','month','day','series','before']) url.searchParams.delete(key);
+  for (const key of ['view','month','day','series','before']) if (!showCalendar || key === 'view') url.searchParams.delete(key);
+  if (view !== 'events') url.searchParams.set('view', view);
   history.replaceState(history.state,'',url);
   if (showCalendar) requestAnimationFrame(() => calendar.updateSize());
 }
-for (const button of viewButtons) button.addEventListener('click', () => setView(button.dataset.eventView));
+for (const button of viewButtons) button.addEventListener('click', () => {
+  try { localStorage.setItem('uesl-events-view', button.dataset.eventView); } catch { /* Private browsing can block saving. */ }
+  setView(button.dataset.eventView);
+});
 setView(activeView);
 narrow.addEventListener('change',() => calendar.batchRendering(() => {
   calendar.setOption('headerToolbar',toolbar());
@@ -203,5 +278,6 @@ document.getElementById('calendar-retry').onclick = load;
 document.addEventListener('uesl-community-updated',load);
 calendar.render();
 renderCards();
+renderEasy();
 if (location.hash.startsWith('#gathering-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 load();
