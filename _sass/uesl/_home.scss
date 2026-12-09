@@ -1,3 +1,6 @@
+// Homepage layout only. Reusable pieces (tile buttons, panel cards, banner photos)
+// live in components; this file only places them on this page.
+
 #main:has(> #home) {
   position: relative;
   z-index: 1;
@@ -43,7 +46,7 @@
 }
 
 #home {
-  --home-photo-height: clamp(12rem, 27vh, 20rem);
+  --frame-height: clamp(12rem, 27vh, 20rem);
   grid-template-rows: auto 1fr auto;
   gap: clamp(1rem, 2.5vh, 1.5rem);
 
@@ -54,53 +57,31 @@
     line-height: 1.05;
     text-align: center;
     text-shadow: 0 4px 24px rgba(0, 0, 0, .6);
+
+    // The logo is exactly one line of the old text tall (font-size × line-height),
+    // so the heading keeps the same size it had as plain text.
+    img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: 1.05em;
+      margin-inline: auto;
+      object-fit: contain;
+      // White outline keeps the navy lettering readable over the photo.
+      filter:
+        drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
+        drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+        drop-shadow(0 4px 12px rgba(0, 0, 0, .5));
+    }
   }
 
   .home-highlights {
     align-self: center;
   }
 
-  .home-panel {
-    display: flex;
-    flex-direction: column;
-    gap: .625rem;
-    padding: clamp(.75rem, 2vw, 1rem);
-    border-radius: var(--r-lg);
-
-    > h2 {
-      margin: 0;
-      color: var(--pref-accent-color);
-      font-size: .875rem;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-
-    .ocs__image-frame {
-      width: 100%;
-      height: var(--home-photo-height);
-    }
-
-    .ocs__btn {
-      align-self: start;
-      margin-block-start: auto;
-    }
-  }
-
   [data-photo-open]:focus-visible {
     outline: 3px solid var(--pref-accent-color);
     outline-offset: 3px;
-  }
-
-  .home-actions .ocs__btn {
-    flex-direction: column;
-    min-height: clamp(5.5rem, 14vh, 9rem);
-    padding: .75rem .5rem;
-    font-size: clamp(1.125rem, 2.2vw, 1.75rem);
-  }
-
-  .home-action-icon {
-    font-size: 1.35em;
-    line-height: 1;
   }
 }
 
@@ -135,7 +116,7 @@
 
 @media (width < 48rem) {
   #home {
-    --home-photo-height: clamp(10rem, 52vw, 18rem);
+    --frame-height: clamp(10rem, 52vw, 18rem);
 
     .home-highlights {
       grid-template-columns: minmax(0, 1fr);

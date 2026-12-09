@@ -1,0 +1,63 @@
+// UESL children of OCS components.
+//
+// Every rule here needs BOTH the OCS class and a UESL modifier class, e.g.
+// `class="ocs__btn tile"`. A plain `ocs__btn`, `ocs__card` or `ocs__image-frame`
+// is never changed, and the OCS files in `_sass/open-coding/` are not edited.
+// Any UESL page can reuse these by adding the modifier class.
+
+// Buttons
+
+// A large shortcut button with an icon stacked above its label.
+// <a class="ocs__btn tile"><span class="tile-icon" aria-hidden="true">🎮</span> Game Maker</a>
+.ocs__btn.tile {
+  flex-direction: column;
+  min-height: clamp(5.5rem, 14vh, 9rem);
+  padding: .75rem .5rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.75rem);
+
+  .tile-icon {
+    font-size: 1.35em;
+    line-height: 1;
+  }
+}
+
+// A button that sits at the bottom-left of a `panel` card, under the card's content.
+.ocs__btn.card-action {
+  align-self: start;
+  margin-block-start: auto;
+}
+
+// Cards
+
+// A compact card laid out as a column, with its h2 as a small uppercase label.
+// <section class="ocs__card panel"><h2>Upcoming event</h2>…</section>
+.ocs__card.panel {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  padding: clamp(.75rem, 2vw, 1rem);
+  border-radius: var(--r-lg);
+
+  > h2 {
+    margin: 0;
+    color: var(--pref-accent-color);
+    font-size: .875rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+}
+
+// Image frames
+
+// Fills the width of its container at a set height.
+// Set `--frame-height` on a parent to choose the height.
+.ocs__image-frame.banner {
+  width: 100%;
+  height: var(--frame-height, 15rem);
+}
+
+// Shows the whole photo without cropping, on the panel colour.
+.ocs__image-frame.contain {
+  object-fit: contain;
+  background: var(--panel-mid);
+}

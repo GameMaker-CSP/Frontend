@@ -6,24 +6,26 @@ permalink: /
 hide_footer: true
 ---
 <section id="home" class="ocs__stack" aria-labelledby="home-heading" data-photo-gallery>
-  <h1 id="home-heading">Unified E-Sports League</h1>
+  <h1 id="home-heading">
+    <img src="{{ '/images/uesl-title-logo.png' | relative_url }}" alt="Unified Esports League" width="847" height="75" fetchpriority="high">
+  </h1>
 
   <div class="ocs__grid cols-2 home-highlights">
-    <section class="ocs__card home-panel" id="next-event-card" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
+    <section class="ocs__card panel" id="next-event-card" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
       <h2 id="next-event-heading">Upcoming event</h2>
       <div class="ocs__stack" data-next-card-content hidden>
-        <img class="ocs__image-frame" data-next-card-image alt="" hidden>
+        <img class="ocs__image-frame banner" data-next-card-image alt="" hidden>
         <h3 data-next-card-title></h3>
         <p class="ocs__description" data-next-card-description></p>
         <p class="ocs__caption" data-next-card-details></p>
-        <a class="ocs__btn accent" data-next-card-link>Event details &amp; registration</a>
+        <a class="ocs__btn accent card-action" data-next-card-link>Event details &amp; registration</a>
       </div>
       <p class="ocs__description" data-next-card-empty>No upcoming events are scheduled yet.</p>
     </section>
 
     {% comment %}Start with a different photo from the page background's fallback.{% endcomment %}
     {% assign home_photos = site.data.uesl_gallery | reverse %}
-    <section class="ocs__card home-panel" aria-labelledby="home-gallery-heading" aria-roledescription="carousel" data-photo-carousel>
+    <section class="ocs__card panel" aria-labelledby="home-gallery-heading" aria-roledescription="carousel" data-photo-carousel>
       <h2 id="home-gallery-heading">Community photos</h2>
       <div data-photo-slide>
         {% for photo in home_photos limit: 1 %}
@@ -37,22 +39,22 @@ hide_footer: true
           {% include uesl-photo-row.html photo=photo featured=true %}
         {% endfor %}
       </template>
-      <a class="ocs__btn accent" href="{{ '/gallery/' | relative_url }}">View full gallery <span aria-hidden="true">→</span></a>
+      <a class="ocs__btn accent card-action" href="{{ '/gallery/' | relative_url }}">View full gallery <span aria-hidden="true">→</span></a>
     </section>
   </div>
 
   <nav class="ocs__grid cols-4 home-actions" aria-label="Explore UESL">
-    <a class="ocs__btn ocs__grid-cell" href="{{ '/events/' | relative_url }}">
-      <span class="home-action-icon" aria-hidden="true">📅</span> Events
+    <a class="ocs__btn tile ocs__grid-cell" href="{{ '/events/' | relative_url }}">
+      <span class="tile-icon" aria-hidden="true">📅</span> Events
     </a>
-    <a class="ocs__btn ocs__grid-cell" href="{{ '/gallery/' | relative_url }}">
-      <span class="home-action-icon" aria-hidden="true">🖼️</span> Gallery
+    <a class="ocs__btn tile ocs__grid-cell" href="{{ '/gallery/' | relative_url }}">
+      <span class="tile-icon" aria-hidden="true">🖼️</span> Gallery
     </a>
-    <a class="ocs__btn ocs__grid-cell" href="{{ '/play/' | relative_url }}">
-      <span class="home-action-icon" aria-hidden="true">🎮</span> Game Maker
+    <a class="ocs__btn tile ocs__grid-cell" href="{{ '/play/' | relative_url }}">
+      <span class="tile-icon" aria-hidden="true">🎮</span> Game Maker
     </a>
-    <a class="ocs__btn ocs__grid-cell" href="{{ '/contact/' | relative_url }}">
-      <span class="home-action-icon" aria-hidden="true">✉️</span> Contact
+    <a class="ocs__btn tile ocs__grid-cell" href="{{ '/contact/' | relative_url }}">
+      <span class="tile-icon" aria-hidden="true">✉️</span> Contact
     </a>
   </nav>
 </section>

@@ -2,5 +2,6 @@
 ---
 @use "open-coding/core";
 @use "open-coding/floating-menu";
-@use "open-coding/uesl-gallery";
-@use "open-coding/uesl-home";
+@use "uesl/components";
+@use "uesl/gallery";
+@use "uesl/home";

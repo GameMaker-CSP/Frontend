@@ -1,3 +1,6 @@
+// Captions and the fading photo carousel shared by the homepage and gallery.
+// Carousel photos use the `ocs__image-frame banner contain` children from components.
+
 .uesl-photo-caption {
   display: grid;
   gap: .4rem;
@@ -27,13 +30,6 @@
 
 [data-photo-slide] > figure[inert] .ocs__image-frame {
   opacity: 0;
-}
-
-[data-photo-carousel] .ocs__image-frame {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  background: var(--panel-mid);
 }
 
 @media (prefers-reduced-motion: no-preference) {
