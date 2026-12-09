@@ -42,7 +42,7 @@
     settings[key] = !settings[key]; applyToggles(); save();
   }));
   document.addEventListener('uesl:reading-preferences', ({detail}) => {
-    for (const key of ['dyslexia','highContrast','focus','ruler']) {
+    for (const key of ['dyslexia','highContrast','focus','ruler','speakOnFocus']) {
       if (typeof detail[key] === 'boolean') settings[key] = detail[key];
     }
     if (Object.hasOwn(detail, 'readingSize')) {
@@ -75,6 +75,44 @@
   }
   $('toolkit-font-up')?.addEventListener('click', () => changeSize(2));
   $('toolkit-font-down')?.addEventListener('click', () => changeSize(-2));
+  // "Read buttons and links out loud" (turned on in Profile): say a control's name when someone
+  // moves to it with the keyboard or rests the pointer on it, for visitors who find reading hard.
+  let pointTimer;
+  let pointSpeech = null;
+  let pointed = null;
+  function controlName(control) {
+    return (control.getAttribute('aria-label') || control.textContent.trim() || control.querySelector('img[alt]')?.alt || control.value || control.title || '').replace(/\s+/g, ' ').trim();
+  }
+  function sayControl(event) {
+    if (!settings.speakOnFocus || !window.SitePreferences) return;
+    const control = event.target.closest?.('a[href], button, summary, [role="button"], select, input[type="checkbox"], input[type="radio"]');
+    if (!control || (event.type === 'focusin' && !control.matches(':focus-visible'))) return;
+    if (event.type === 'pointerover') {
+      if (control === pointed) return;
+      pointed = control;
+    }
+    // Never talk over "Read to me" or another reading that is already playing.
+    if (!pointSpeech && window.SitePreferences.isSpeaking()) return;
+    const name = controlName(control);
+    clearTimeout(pointTimer);
+    if (!name) return;
+    pointTimer = setTimeout(() => {
+      pointSpeech = window.SitePreferences.speak(name);
+      pointSpeech?.addEventListener('end', () => { pointSpeech = null; });
+    }, event.type === 'focusin' ? 0 : 600);
+  }
+  document.addEventListener('focusin', sayControl);
+  document.addEventListener('pointerover', sayControl);
+  document.addEventListener('pointerout', event => {
+    if (pointed?.contains(event.relatedTarget)) return;
+    pointed = null;
+    clearTimeout(pointTimer);
+  });
+  // A tap or click means "do it", so stop naming the control and let the action speak.
+  document.addEventListener('pointerdown', () => {
+    clearTimeout(pointTimer);
+    if (pointSpeech) { window.SitePreferences?.stopSpeaking(); pointSpeech = null; }
+  }, true);
   const readingButton = $('toolkit-tts');
   let readingPoll;
   function stopReading() {

@@ -38,6 +38,17 @@ layout: ocs-account
     <button type="button" class="ocs__btn" id="my-events-retry" hidden>Try again</button>
   </div>
 </section>
+<section class="ocs__card ocs__stack" aria-labelledby="easy-setup-heading">
+  <h2 class="ocs__section-title" id="easy-setup-heading">Make the site easier</h2>
+  <p class="ocs__description">Tap a button to turn it on or off. These are saved on this device.</p>
+  <div class="ocs__links">
+    {% assign easy_setup = 'easy-setup-events:⭐ Open Events in Easy View|easy-setup-speak:🔊 Read buttons and links out loud|easy-setup-slow:🐢 Slower reading voice' | split: '|' %}
+    {% for item in easy_setup %}{% assign parts = item | split: ':' %}
+    <button type="button" class="ocs__btn" id="{{ parts[0] }}" aria-pressed="false">{{ parts[1] }}</button>
+    {% endfor %}
+  </div>
+  <p id="easy-setup-status" role="status"></p>
+</section>
 <form id="displayPreferences" class="ocs__card ocs__stack">
   <h2 class="ocs__section-title">Display and accessibility</h2>
   <div class="ocs__grid cols-2">
@@ -89,3 +100,4 @@ layout: ocs-account
 <button class="ocs__btn" id="accountLogout" type="button">Log out</button>
 </div>
 <script type="module" src="{{ '/assets/js/profile/account-page.js' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/js/profile/easy-setup.js' | relative_url }}"></script>

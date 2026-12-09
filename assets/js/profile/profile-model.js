@@ -89,3 +89,34 @@ export function setupSteps({ classes = null, personaCount = null, faceRegistered
     ];
     return springEnabled ? steps : steps.filter(step => !step.needsSpring);
 }
+
+// Plain words for the read-aloud sliders, so nobody has to know what "0.8" means.
+// voiceLabel('rate', 0.8) -> "Slow (0.8×)", voiceLabel('volume', 0.5) -> "50%".
+export function voiceLabel(key, value) {
+    const number = Number(value);
+    if (key === 'volume') return `${Math.round(number * 100)}%`;
+    const words = key === 'rate'
+        ? (number < 0.75 ? 'Very slow' : number < 0.95 ? 'Slow' : number <= 1.05 ? 'Normal' : number <= 1.5 ? 'Fast' : 'Very fast')
+        : (number < 0.95 ? 'Lower' : number <= 1.05 ? 'Normal' : 'Higher');
+    return `${words} (${number}×)`;
+}
+
+// The one-tap "Make the site easier" switches on the profile page. Each one is stored on
+// this device: `isOn` reads the saved values and `turn` returns the values to save.
+export const SLOW_VOICE = 0.8;
+export const EASY_SETUP = [
+    { id: 'easy-setup-events', label: '⭐ Open Events in Easy View',
+      on: 'The Events page will open in Easy View.', off: 'The Events page will open in Event View.' },
+    { id: 'easy-setup-speak', label: '🔊 Read buttons and links out loud',
+      on: 'Buttons and links will be read out loud when you point at them or move to them with the keyboard.',
+      off: 'Buttons and links will not be read out loud.' },
+    { id: 'easy-setup-slow', label: '🐢 Slower reading voice',
+      on: 'Read to me will use a slower voice.', off: 'Read to me will use a normal speed.' },
+];
+export function easySetupState({ eventsView, toolkit = {}, speechRate = 1 }) {
+    return {
+        'easy-setup-events': eventsView === 'easy',
+        'easy-setup-speak': Boolean(toolkit.speakOnFocus),
+        'easy-setup-slow': Number(speechRate) < 1,
+    };
+}

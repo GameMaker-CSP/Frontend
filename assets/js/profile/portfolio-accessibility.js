@@ -1,4 +1,5 @@
 // Adapted from Open-Coding-Society/portfolio dashboard preferences and GlobalNodCursor.
+import { voiceLabel } from './profile-model.js';
 const read = key => {
     try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; }
 };
@@ -130,7 +131,7 @@ export function setupPortfolioControls() {
         for (const key of ['rate','pitch','volume']) {
             const input = document.getElementById('pref-tts-' + key);
             input.value = settings[key];
-            input.nextElementSibling.value = input.value;
+            input.nextElementSibling.value = voiceLabel(key, input.value);
         }
     });
     voices();
@@ -141,8 +142,8 @@ export function setupPortfolioControls() {
     voice.onchange = () => { settings.voice = voice.value; persist(); };
     for (const key of ['rate','pitch','volume']) {
         const input = document.getElementById('pref-tts-' + key);
-        input.value = settings[key]; input.nextElementSibling.value = input.value;
-        input.oninput = () => { settings[key] = Number(input.value); input.nextElementSibling.value = input.value; persist(); };
+        input.value = settings[key]; input.nextElementSibling.value = voiceLabel(key, input.value);
+        input.oninput = () => { settings[key] = Number(input.value); input.nextElementSibling.value = voiceLabel(key, input.value); persist(); };
     }
     document.getElementById('tts-test-btn').onclick = () => window.SitePreferences.speak(document.getElementById('tts-test-text').value, settings);
     document.getElementById('tts-stop-btn').onclick = () => window.SitePreferences.stopSpeaking();
