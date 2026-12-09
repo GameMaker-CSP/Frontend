@@ -142,10 +142,25 @@
     document.documentElement.style.removeProperty('font-size');
   });
 
-  function openCoach() { if (menu) menu.open = false; if (!coach.open) coach.showModal(); input.focus(); }
-  $('open-community-chat').addEventListener('click', openCoach);
+  // The Coach opens as a docked panel, not a modal, so the page stays usable while chatting.
+  const chatButton = $('open-community-chat');
+  const chatBody = coach.querySelector('.chat-body');
+  function openCoach() {
+    if (menu) menu.open = false;
+    if (!coach.open) coach.show();
+    chatButton.setAttribute('aria-expanded', 'true');
+    input.focus();
+  }
+  function closeCoach() {
+    coach.close();
+    chatButton.setAttribute('aria-expanded', 'false');
+    chatButton.focus();
+  }
+  chatButton.addEventListener('click', () => (coach.open ? closeCoach() : openCoach()));
   $('toolkit-chatbot')?.addEventListener('click', openCoach);
-  $('uesl-chat-close').addEventListener('click', () => coach.close());
+  $('uesl-chat-close').addEventListener('click', closeCoach);
+  coach.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeCoach(); } });
+  new MutationObserver(() => { chatBody.scrollTop = chatBody.scrollHeight; }).observe(chatBody, { childList: true, subtree: true });
   $('toolkit-summarize')?.addEventListener('click', () => {
     const text = $('main').innerText.replace(/\s+/g, ' ').trim().slice(0, 1800);
     input.value = `Summarize this page in simple terms:\n\n${text}`;
@@ -153,8 +168,13 @@
   });
   function addMessage(text, who) {
     const message = document.createElement('p');
-    message.className = 'ocs__description';
-    message.textContent = `${who}: ${text}`;
+    message.className = who === 'You' ? 'ocs__callout chat-you' : 'ocs__callout chat-coach';
+    message.textContent = text;
+    // Screen readers still hear who said it, without the label cluttering the bubble.
+    const speaker = document.createElement('span');
+    speaker.className = 'ocs__sr-only';
+    speaker.textContent = `${who === 'You' ? 'You' : 'UESL Coach'}: `;
+    message.prepend(speaker);
     messages.appendChild(message);
     return message;
   }
