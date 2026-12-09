@@ -1,3 +1,55 @@
+// Collection navigation on the gallery page.
+#main:has(> .uesl-gallery) {
+  // Keep the photo grid at its original maximum width beside the sidebar.
+  max-width: 89rem;
+}
+
+.uesl-gallery {
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .uesl-gallery-nav {
+    padding: 1rem;
+
+    ul {
+      gap: .5rem;
+      margin-block: .75rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ocs__btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding-inline: .75rem;
+      font-size: .9em;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 48rem) and (min-height: 28rem) {
+      position: sticky;
+      top: calc(var(--uesl-header-height, 3.875rem) + var(--ocs-space));
+    }
+  }
+
+  #community-collections {
+    min-width: 0;
+
+    h2 {
+      margin: 0;
+      font-size: 1.17em;
+    }
+
+    > section:target > h2 { color: var(--pref-accent-color); }
+
+    @media (48rem <= width < 64rem) {
+      .ocs__grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  }
+}
+
 // Captions and the fading photo carousel shared by the homepage and gallery.
 // Carousel photos use the `ocs__image-frame banner contain` children from components.
 

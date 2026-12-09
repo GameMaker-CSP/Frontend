@@ -1,12 +1,26 @@
 {% assign collections = site.data.uesl_gallery | group_by: "collection" %}
-{% for collection in collections %}
-{% assign collection_id = collection.name | slugify %}
-<section class="ocs__stack" id="{{ collection_id }}" aria-labelledby="{{ collection_id }}-heading">
-  <h3 id="{{ collection_id }}-heading">{{ collection.name | escape }}</h3>
-  <div class="ocs__grid cols-3">
-    {% for photo in collection.items %}
-    {% include uesl-photo-row.html photo=photo %}
+{% if collections.size > 0 %}
+<nav class="ocs__card uesl-gallery-nav" aria-labelledby="gallery-nav-label">
+  <strong id="gallery-nav-label">Gallery sections</strong>
+  <ul class="ocs__stack">
+    {% for collection in collections %}
+    <li><a class="ocs__btn" href="#{{ collection.name | slugify }}">{{ collection.name | escape }}</a></li>
     {% endfor %}
-  </div>
-</section>
-{% endfor %}
+  </ul>
+</nav>
+{% endif %}
+<div class="ocs__stack ocs__infograph" id="community-collections">
+  {% for collection in collections %}
+  {% assign collection_id = collection.name | slugify %}
+  <section class="ocs__stack" id="{{ collection_id }}" aria-labelledby="{{ collection_id }}-heading" tabindex="-1">
+    <h2 id="{{ collection_id }}-heading">{{ collection.name | escape }}</h2>
+    <div class="ocs__grid cols-3">
+      {% for photo in collection.items %}
+      {% include uesl-photo-row.html photo=photo %}
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <p class="ocs__description">No community photos are available yet.</p>
+  {% endfor %}
+</div>

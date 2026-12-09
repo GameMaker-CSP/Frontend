@@ -5,11 +5,9 @@ title: Community gallery
 description: See people playing and spending time together in UESL’s community photos.
 permalink: /gallery/
 ---
-<section class="ocs__stack ocs__infograph" aria-labelledby="gallery-heading" data-photo-gallery>
+<section class="ocs__grid sidebar-layout uesl-gallery" aria-labelledby="gallery-heading" data-photo-gallery>
   <h1 class="ocs__sr-only" id="gallery-heading">Community photo gallery</h1>
-  <section class="ocs__stack" id="community-collections">
-    {% include uesl-gallery.html %}
-  </section>
+  {% include uesl-gallery.html %}
 </section>
 {% include uesl-photo-viewer.html %}
 <script type="module" src="{{ '/assets/js/uesl-community/event-lists.mjs' | relative_url }}"></script>
