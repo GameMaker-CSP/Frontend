@@ -7,8 +7,10 @@
 
 // Buttons
 
-// A large shortcut button with an icon stacked above its label.
-// <a class="ocs__btn tile"><span class="tile-icon" aria-hidden="true">🎮</span> Game Maker</a>
+// A large shortcut button with an icon, label and short one-line description.
+// <a class="ocs__btn tile"><span class="tile-icon" aria-hidden="true">🎮</span>
+//   <span class="tile-label">Game Maker</span>
+//   <span class="tile-desc">Build your own game</span></a>
 .ocs__btn.tile {
   flex-direction: column;
   min-height: clamp(5.5rem, 14vh, 9rem);
@@ -18,6 +20,13 @@
   .tile-icon {
     font-size: 1.35em;
     line-height: 1;
+  }
+
+  .tile-desc {
+    font-size: .8125rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--text-muted);
   }
 }
 
