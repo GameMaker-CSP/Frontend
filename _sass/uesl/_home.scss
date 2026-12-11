@@ -6,7 +6,8 @@
   z-index: 1;
   min-height: calc(100vh - var(--uesl-header-height, 3.875rem));
   min-height: calc(100dvh - var(--uesl-header-height, 3.875rem));
-  padding-block: clamp(1rem, 3vh, 2rem);
+  align-content: center;
+  padding-block: clamp(1rem, 2dvh, 1.5rem);
 }
 
 #home-bg {
@@ -46,37 +47,28 @@
 }
 
 #home {
-  --frame-height: clamp(12rem, 27vh, 20rem);
-  grid-template-rows: auto 1fr auto;
-  gap: clamp(1rem, 2.5vh, 1.5rem);
+  --frame-height: clamp(8rem, 21dvh, 15rem);
+  gap: clamp(.75rem, 2dvh, 1.25rem);
 
   > h1 {
     margin: 0;
     color: #fff;
-    font-size: clamp(2rem, 4vw, 4rem);
+    font-size: clamp(2rem, 4vw, 3rem);
     line-height: 1.05;
     text-align: center;
     text-shadow: 0 4px 24px rgba(0, 0, 0, .6);
 
-    // The logo is exactly one line of the old text tall (font-size × line-height),
-    // so the heading keeps the same size it had as plain text.
     img {
       display: block;
-      width: auto;
-      max-width: 100%;
-      height: 1.05em;
+      width: min(100%, 34rem);
+      height: auto;
       margin-inline: auto;
-      object-fit: contain;
       // White outline keeps the navy lettering readable over the photo.
       filter:
         drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
         drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
         drop-shadow(0 4px 12px rgba(0, 0, 0, .5));
     }
-  }
-
-  .home-highlights {
-    align-self: center;
   }
 
   [data-photo-open]:focus-visible {
@@ -107,7 +99,24 @@
   }
 }
 
-@media (width < 78rem) {
+@media (width >= 48rem) {
+  #home .home-actions .ocs__btn.tile {
+    min-height: 5.5rem;
+    gap: .375rem;
+    padding-block: .625rem;
+    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  }
+
+  // Keep the homepage card a preview; the event page has the full description.
+  #next-event-card [data-next-card-description] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+@media (width < 83rem) {
   // Leave room for the floating Chat button below the shortcuts.
   #main:has(> #home) {
     padding-block-end: 4.5rem;
