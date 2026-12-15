@@ -76,6 +76,7 @@
 .ocs__table th, .ocs__table td { padding: .75rem; border: 1px solid var(--ui-border); text-align: start; }
 .ocs__table th { background: var(--panel-mid); }
 .ocs__callout { padding: 1rem; border: 1px solid var(--pref-accent-color); border-radius: var(--ocs-control-radius); background: var(--panel); color: var(--pref-text-color); }
+.ocs__callout.center { text-align: center; justify-items: center; }
 .ocs__hidden { display: none; }
 .ocs__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 48rem) {

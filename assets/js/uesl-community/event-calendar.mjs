@@ -119,6 +119,9 @@ function card(event, index) {
 // ---- Easy view: at most 3 upcoming events, plain words, big buttons, read aloud ----
 const easyList = document.getElementById('easy-events');
 const easyEmpty = document.getElementById('easy-events-empty');
+const easyIntro = document.getElementById('easy-intro');
+// ocs__stack sets display: grid, so the hidden attribute alone would not hide these.
+const showIf = (element, shown) => { element.hidden = !shown; element.classList.toggle('ocs__hidden', !shown); };
 function photoFor(event) {
   const photo = gallery.find(p => p.id === event.gallery_id) || gallery.find(p => p.source === event.source);
   if (photo) return {src: photo.image + '?format=750w', alt: photo.alt};
@@ -180,7 +183,8 @@ function easyCard(event) {
 function renderEasy() {
   const events = buildEventList(rows, Date.now(), 'easy');
   easyList.replaceChildren(...events.map(easyCard));
-  easyEmpty.hidden = events.length > 0;
+  showIf(easyEmpty, events.length === 0);
+  showIf(easyIntro, events.length > 0);
 }
 
 function renderCards() {

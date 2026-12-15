@@ -16,10 +16,12 @@ permalink: /events/
     <button type="button" class="ocs__btn" id="view-calendar" data-event-view="calendar" aria-pressed="false">Calendar View</button>
   </div>
   <section id="easy-view" class="ocs__stack ocs__hidden" aria-labelledby="easy-heading" hidden>
-    <h2 id="easy-heading">Coming up next</h2>
-    <p class="ocs__description">The next events, in plain words. Press “Read to me” to hear an event out loud.</p>
+    <div id="easy-intro" class="ocs__stack ocs__hidden" hidden>
+      <h2 id="easy-heading">Coming up next</h2>
+      <p class="ocs__description">The next events, in plain words. Press “Read to me” to hear an event out loud.</p>
+    </div>
     <div id="easy-events" class="ocs__stack"></div>
-    <div id="easy-events-empty" class="ocs__callout ocs__stack" hidden>
+    <div id="easy-events-empty" class="ocs__callout ocs__stack center ocs__hidden" hidden>
       <p><strong>There are no events on the calendar right now.</strong></p>
       <p>Ask the UESL team when the next one is.</p>
       <div><a class="ocs__btn fill" href="{{ '/contact/?topic=event' | relative_url }}">❓ Ask UESL</a></div>
