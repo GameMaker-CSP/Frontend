@@ -8,6 +8,8 @@
       {% if include.photo.context %}
         <p class="ocs__caption" data-photo-context>{{ include.photo.context | escape }}</p>
       {% endif %}
-      <p data-photo-description>{{ include.photo.alt | escape }}</p>
+      {% unless include.featured %}
+        <p data-photo-description>{{ include.photo.alt | escape }}</p>
+      {% endunless %}
     </figcaption>
 </figure>

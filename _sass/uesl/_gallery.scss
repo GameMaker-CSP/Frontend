@@ -72,6 +72,27 @@
   align-content: start;
 }
 
+// On the homepage card the photo grows into the card's spare height,
+// still shown whole (`contain`), so there is no empty gap above the button.
+.ocs__card.panel [data-photo-slide] {
+  flex: 1;
+
+  > figure {
+    grid-template-rows: minmax(var(--frame-height, 15rem), 1fr);
+    align-content: stretch;
+  }
+
+  [data-photo-open] {
+    position: relative;
+  }
+
+  .ocs__image-frame {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+}
+
 [data-photo-slide] > figure:not([inert]) {
   z-index: 1;
 }
