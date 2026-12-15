@@ -13,14 +13,18 @@ hide_footer: true
   <div class="ocs__grid cols-2 home-highlights">
     <section class="ocs__card panel" id="next-event-card" aria-labelledby="next-event-heading" data-events-url="{{ '/events/' | relative_url }}">
       <h2 id="next-event-heading">Upcoming event</h2>
-      <div class="ocs__stack" data-next-card-content hidden>
+      <div class="ocs__stack ocs__hidden" data-next-card-content hidden>
         <img class="ocs__image-frame banner" data-next-card-image alt="" hidden>
         <h3 data-next-card-title></h3>
         <p class="ocs__description" data-next-card-description></p>
         <p class="ocs__caption" data-next-card-details></p>
         <a class="ocs__btn accent card-action" data-next-card-link>Event details &amp; registration</a>
       </div>
-      <p class="ocs__description" data-next-card-empty>No upcoming events are scheduled yet.</p>
+      <div class="ocs__callout ocs__stack center" data-next-card-empty>
+        <p><strong>There are no events on the calendar right now.</strong></p>
+        <p>Ask the UESL team when the next one is.</p>
+        <div><a class="ocs__btn fill" href="{{ '/contact/?topic=event' | relative_url }}">❓ Ask UESL</a></div>
+      </div>
     </section>
 
     {% comment %}Start with a different photo from the page background's fallback.{% endcomment %}

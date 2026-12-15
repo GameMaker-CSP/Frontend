@@ -37,8 +37,11 @@ function renderCard(event) {
   if (!card) return;
   const content = card.querySelector('[data-next-card-content]');
   const empty = card.querySelector('[data-next-card-empty]');
-  content.hidden = !event;
-  empty.hidden = Boolean(event);
+  // ocs__stack sets display: grid, so the hidden attribute alone would not hide these.
+  for (const [element, shown] of [[content, Boolean(event)], [empty, !event]]) {
+    element.hidden = !shown;
+    element.classList.toggle('ocs__hidden', !shown);
+  }
   if (!event) return;
   card.querySelector('[data-next-card-title]').textContent = event.title;
   card.querySelector('[data-next-card-description]').textContent = event.description || '';

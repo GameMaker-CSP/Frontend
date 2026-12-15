@@ -83,5 +83,41 @@
     "event_type": "Affiliate · Unified Social Club",
     "description": "Wear a festive sweater for the ugly sweater contest. Admission is free.",
     "source": "https://www.unifiedsocialclub.com/event-details/unified-social-club-5"
+  },
+  {
+    "id": "guide-2026-12-19-fleet",
+    "title": "Accessibility Morning at the Fleet Science Center",
+    "starts_on": "2026-12-19",
+    "starts_at_utc": "2026-12-19T09:00:00-08:00",
+    "ends_at_utc": "2026-12-19T10:00:00-08:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Fleet Science Center, 1875 El Prado, San Diego",
+    "event_type": "Community · UESL December guide",
+    "description": "Explore the science museum an hour before it opens, when it is quiet. At 10 AM there is a movie about pandas with the lights on and the sound turned down. Free for one visitor and one helper.",
+    "source": "https://www.unifiedesl.com/theportal/december-2026-idd-friendly-events-san-diego-imperial-valley"
+  },
+  {
+    "id": "guide-2026-12-20-museum-of-us",
+    "title": "Quiet hour at the Museum of Us",
+    "starts_on": "2026-12-20",
+    "starts_at_utc": "2026-12-20T10:00:00-08:00",
+    "ends_at_utc": "2026-12-20T11:00:00-08:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Museum of Us, 1350 El Prado, San Diego",
+    "event_type": "Community · UESL December guide",
+    "description": "The museum turns off loud sounds and screens for one hour. You can borrow headphones for free. Regular museum ticket.",
+    "source": "https://www.unifiedesl.com/theportal/december-2026-idd-friendly-events-san-diego-imperial-valley"
+  },
+  {
+    "id": "guide-2026-12-27-museum-of-us",
+    "title": "Quiet hour at the Museum of Us",
+    "starts_on": "2026-12-27",
+    "starts_at_utc": "2026-12-27T10:00:00-08:00",
+    "ends_at_utc": "2026-12-27T11:00:00-08:00",
+    "timezone": "America/Los_Angeles",
+    "location": "Museum of Us, 1350 El Prado, San Diego",
+    "event_type": "Community · UESL December guide",
+    "description": "The museum turns off loud sounds and screens for one hour. You can borrow headphones for free. Regular museum ticket.",
+    "source": "https://www.unifiedesl.com/theportal/december-2026-idd-friendly-events-san-diego-imperial-valley"
   }
 ]
