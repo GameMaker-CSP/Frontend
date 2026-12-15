@@ -1,5 +1,5 @@
 import {nextGatherings} from './calendar-model.mjs';
-import {eventLink, photoURL, timestamp} from './event-api.mjs';
+import {eventLink, photoURL} from './event-api.mjs';
 import {communityRequest} from './community.mjs';
 
 const banner = document.getElementById('next-gathering');
@@ -27,6 +27,11 @@ function resolveBackground(event) {
   return fallback ? fallback.image + '?format=1500w' : null;
 }
 
+// Plain date from buildEventList ("Saturday, December 19 at 9:00 AM · in 4 days"), then the place on its own line.
+function showWhenAndWhere(element, event) {
+  element.replaceChildren('📅 ' + event.when, document.createElement('br'), '📍 ' + event.location);
+}
+
 function eventURL(event) {
   return event.source && eventsUrl
     ? eventsUrl + '?view=events#gathering-' + encodeURIComponent(event.id)
@@ -45,7 +50,7 @@ function renderCard(event) {
   if (!event) return;
   card.querySelector('[data-next-card-title]').textContent = event.title;
   card.querySelector('[data-next-card-description]').textContent = event.description || '';
-  card.querySelector('[data-next-card-details]').textContent = timestamp(event.starts_at_utc, event.timezone) + ' · ' + event.location;
+  showWhenAndWhere(card.querySelector('[data-next-card-details]'), event);
   card.querySelector('[data-next-card-link]').href = eventURL(event);
   const image = card.querySelector('[data-next-card-image]');
   const photo = event.gallery_id ? gallery.find(entry => entry.id === event.gallery_id)
@@ -72,7 +77,7 @@ function render() {
       const link = banner.querySelector('[data-next-title]');
       link.textContent = event.title;
       link.href = eventURL(event);
-      banner.querySelector('[data-next-details]').textContent = timestamp(event.starts_at_utc, event.timezone) + ' · ' + event.location;
+      showWhenAndWhere(banner.querySelector('[data-next-details]'), event);
     }
   }
   renderCard(event);
