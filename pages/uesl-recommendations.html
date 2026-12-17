@@ -1,0 +1,42 @@
+---
+layout: uesl
+title: Event recommendations
+nav_title: Recommendations
+description: Upcoming UESL events picked from the kinds of gatherings you want to attend.
+permalink: /recommendations/
+---
+<section id="recommendations" class="ocs__stack" aria-labelledby="recommendations-heading">
+  <h1 id="recommendations-heading" class="ocs__section-title">Event recommendations</h1>
+
+  <div id="recommendations-error" class="ocs__callout ocs__stack" role="alert" hidden>
+    <p><strong>You need to be signed in to see your recommendations.</strong></p>
+    <p class="ocs__description">Event recommendations are personal, so sign in with your UESL account to continue.</p>
+    <div class="ocs__links">
+      <a class="ocs__btn fill" href="{{ '/login' | relative_url }}">Sign in</a>
+      <a class="ocs__btn" href="{{ '/events/' | relative_url }}">Browse all events</a>
+    </div>
+  </div>
+
+  <div id="recommendations-content" class="ocs__stack" hidden>
+    <p class="ocs__description">Pick the kinds of events you want, and we will show upcoming gatherings that match.</p>
+    <form id="interest-form" class="ocs__card ocs__stack">
+      <h2 id="interest-heading" class="ocs__section-title">What do you want to attend?</h2>
+      <div id="interest-options" class="ocs__links" role="group" aria-labelledby="interest-heading"></div>
+      <div class="ocs__links">
+        <button class="ocs__btn fill" type="submit">Save interests</button>
+      </div>
+      <p id="interest-status" class="ocs__caption" role="status"></p>
+    </form>
+
+    <section id="recommended-events" class="ocs__stack" aria-labelledby="recommended-heading">
+      <h2 id="recommended-heading" class="ocs__section-title">Upcoming for you</h2>
+      <p id="recommendations-status" role="status">Loading recommendations…</p>
+      <div id="recommendations-list" class="ocs__grid cols-3"></div>
+      <p id="recommendations-empty" class="ocs__callout" hidden>No upcoming events match your interests yet. Choose more event types or check back later.</p>
+      <div class="ocs__links">
+        <button class="ocs__btn" type="button" id="recommendations-retry" hidden>Try again</button>
+      </div>
+    </section>
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/uesl-community/recommendations.mjs' | relative_url }}"></script>

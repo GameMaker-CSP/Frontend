@@ -123,6 +123,7 @@ minima:
   nav_pages:
     - pages/uesl-home.html
     - pages/uesl-events.html
+    - pages/uesl-recommendations.html
     - pages/uesl-gallery.html
     - pages/uesl-resources.html
     - pages/uesl-play.html
